@@ -1,0 +1,14 @@
+{
+  "name": "will-it-fit-in-the-boot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/build.mjs --validate-only",
+    "optimize:glbs": "node scripts/optimize-glbs.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

@@ -1223,330 +1223,56 @@ function createCargoItem3D(rot, presetName, boxColor, edgeColor) {
  * interactive Three.js 3D Studio, and CAD 2D blueprints.
  */
 
+const BASE_PATH = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.base) || '';
+const DATA_VERSION = ((document.querySelector('meta[name="wib-data-version"]') || {}).content) || '1';
+const MODEL_VERSION = ((document.querySelector('meta[name="wib-model-version"]') || {}).content) || '3';
+
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizeSearchText(str) {
+  return String(str == null ? '' : str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function debounce(fn, ms = 120) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), ms);
+  };
+}
+
+function trackEvent(name, props = {}) {
+  try {
+    window.__wibTelemetry = window.__wibTelemetry || [];
+    window.__wibTelemetry.push({ name, props, ts: Date.now() });
+    if (window.__wibTelemetry.length > 50) window.__wibTelemetry.shift();
+    if (typeof window.plausible === 'function') window.plausible(name, { props });
+    if (window.umami && typeof window.umami.track === 'function') window.umami.track(name, props);
+    if (typeof window.gtag === 'function') window.gtag('event', name, props);
+  } catch (e) { /* telemetry must never break UX */ }
+}
+
 const defaultCars = [
-  {
-    id: "audi-a4-saloon",
-    name: "Audi A4 Saloon (B9, 2019+)",
-    body_type: "saloon",
-    overall_length: 476,
-    overall_width: 184,
-    overall_height: 143,
-    wheelbase: 282,
-    floor_length_seats_folded: 168,
-    floor_length_seats_up: 98,
-    wheel_arch_width: 95,
-    roof_height: 53,
-    aperture_width: 92,
-    aperture_height: 49,
-    rake_angle_deg: 46.5
-  },
-  {
-    id: "bmw-3-series-saloon",
-    name: "BMW 3 Series Saloon (G20, 2019+)",
-    body_type: "saloon",
-    overall_length: 471,
-    overall_width: 183,
-    overall_height: 144,
-    wheelbase: 285,
-    floor_length_seats_folded: 170,
-    floor_length_seats_up: 100,
-    wheel_arch_width: 94,
-    roof_height: 52,
-    aperture_width: 90,
-    aperture_height: 48,
-    rake_angle_deg: 48.0
-  },
-  {
-    id: "bmw-3-series-touring",
-    name: "BMW 3 Series Touring (G21, 2019+)",
-    body_type: "estate",
-    overall_length: 471,
-    overall_width: 183,
-    overall_height: 144,
-    wheelbase: 285,
-    floor_length_seats_folded: 174,
-    floor_length_seats_up: 103,
-    wheel_arch_width: 102,
-    roof_height: 74,
-    aperture_width: 104,
-    aperture_height: 72,
-    rake_angle_deg: 26.0
-  },
-  {
-    id: "bmw-i4",
-    name: "BMW i4 Gran Coupé (2021+)",
-    body_type: "saloon",
-    overall_length: 478,
-    overall_width: 185,
-    overall_height: 145,
-    wheelbase: 286,
-    floor_length_seats_folded: 175,
-    floor_length_seats_up: 104,
-    wheel_arch_width: 96,
-    roof_height: 52,
-    aperture_width: 92,
-    aperture_height: 50,
-    rake_angle_deg: 45.0
-  },
-  {
-    id: "ford-fiesta-mk8",
-    name: "Ford Fiesta (Mk8, 2017–2023)",
-    body_type: "hatchback",
-    overall_length: 404,
-    overall_width: 173,
-    overall_height: 147,
-    wheelbase: 249,
-    floor_length_seats_folded: 125,
-    floor_length_seats_up: 72,
-    wheel_arch_width: 100,
-    roof_height: 66,
-    aperture_width: 98,
-    aperture_height: 62,
-    rake_angle_deg: 29.0
-  },
-  {
-    id: "ford-focus-estate",
-    name: "Ford Focus Estate (Mk4, 2018+)",
-    body_type: "estate",
-    overall_length: 467,
-    overall_width: 182,
-    overall_height: 148,
-    wheelbase: 270,
-    floor_length_seats_folded: 175,
-    floor_length_seats_up: 104,
-    wheel_arch_width: 115,
-    roof_height: 78,
-    aperture_width: 108,
-    aperture_height: 75,
-    rake_angle_deg: 18.0
-  },
-  {
-    id: "ford-focus-mk4",
-    name: "Ford Focus Hatchback (Mk4, 2018+)",
-    body_type: "hatchback",
-    overall_length: 438,
-    overall_width: 182,
-    overall_height: 145,
-    wheelbase: 270,
-    floor_length_seats_folded: 154,
-    floor_length_seats_up: 84,
-    wheel_arch_width: 104,
-    roof_height: 72,
-    aperture_width: 102,
-    aperture_height: 69,
-    rake_angle_deg: 28.0
-  },
-  {
-    id: "ford-puma",
-    name: "Ford Puma (2020+)",
-    body_type: "suv",
-    overall_length: 421,
-    overall_width: 181,
-    overall_height: 154,
-    wheelbase: 259,
-    floor_length_seats_folded: 148,
-    floor_length_seats_up: 81,
-    wheel_arch_width: 100,
-    roof_height: 74,
-    aperture_width: 100,
-    aperture_height: 71,
-    rake_angle_deg: 28.0
-  },
-  {
-    id: "honda-civic-mk11",
-    name: "Honda Civic (Mk11, 2022+)",
-    body_type: "hatchback",
-    overall_length: 455,
-    overall_width: 180,
-    overall_height: 141,
-    wheelbase: 273,
-    floor_length_seats_folded: 165,
-    floor_length_seats_up: 90,
-    wheel_arch_width: 102,
-    roof_height: 68,
-    aperture_width: 104,
-    aperture_height: 66,
-    rake_angle_deg: 32.5
-  },
-  {
-    id: "hyundai-ioniq-5",
-    name: "Hyundai Ioniq 5 (2021+)",
-    body_type: "suv",
-    overall_length: 463,
-    overall_width: 189,
-    overall_height: 160,
-    wheelbase: 300,
-    floor_length_seats_folded: 168,
-    floor_length_seats_up: 94,
-    wheel_arch_width: 105,
-    roof_height: 73,
-    aperture_width: 106,
-    aperture_height: 70,
-    rake_angle_deg: 30.0
-  },
-  {
-    id: "hyundai-tucson-mk4",
-    name: "Hyundai Tucson (Mk4, 2020+)",
-    body_type: "suv",
-    overall_length: 450,
-    overall_width: 187,
-    overall_height: 165,
-    wheelbase: 268,
-    floor_length_seats_folded: 166,
-    floor_length_seats_up: 90,
-    wheel_arch_width: 104,
-    roof_height: 80,
-    aperture_width: 109,
-    aperture_height: 76,
-    rake_angle_deg: 27.0
-  },
-  {
-    id: "kia-sportage-mk5",
-    name: "Kia Sportage (Mk5, 2021+)",
-    body_type: "suv",
-    overall_length: 452,
-    overall_width: 187,
-    overall_height: 165,
-    wheelbase: 268,
-    floor_length_seats_folded: 168,
-    floor_length_seats_up: 92,
-    wheel_arch_width: 105,
-    roof_height: 81,
-    aperture_width: 110,
-    aperture_height: 77,
-    rake_angle_deg: 25.0
-  },
-  {
-    id: "mercedes-c-class-estate",
-    name: "Mercedes-Benz C-Class Estate (S206, 2021+)",
-    body_type: "estate",
-    overall_length: 475,
-    overall_width: 182,
-    overall_height: 145,
-    wheelbase: 287,
-    floor_length_seats_folded: 176,
-    floor_length_seats_up: 105,
-    wheel_arch_width: 105,
-    roof_height: 76,
-    aperture_width: 106,
-    aperture_height: 73,
-    rake_angle_deg: 25.0
-  },
-  {
-    id: "mini-cooper-5-door",
-    name: "Mini Cooper 5-Door (F55, 2014+)",
-    body_type: "hatchback",
-    overall_length: 404,
-    overall_width: 173,
-    overall_height: 143,
-    wheelbase: 257,
-    floor_length_seats_folded: 128,
-    floor_length_seats_up: 67,
-    wheel_arch_width: 92,
-    roof_height: 66,
-    aperture_width: 91,
-    aperture_height: 60,
-    rake_angle_deg: 28.0
-  },
-  {
-    id: "nissan-qashqai-mk3",
-    name: "Nissan Qashqai (Mk3, 2021+)",
-    body_type: "suv",
-    overall_length: 442,
-    overall_width: 184,
-    overall_height: 162,
-    wheelbase: 266,
-    floor_length_seats_folded: 159,
-    floor_length_seats_up: 86,
-    wheel_arch_width: 105,
-    roof_height: 80,
-    aperture_width: 108,
-    aperture_height: 75,
-    rake_angle_deg: 26.5
-  },
-  {
-    id: "tesla-model-3",
-    name: "Tesla Model 3 (Highland, 2024+)",
-    body_type: "saloon",
-    overall_length: 472,
-    overall_width: 185,
-    overall_height: 144,
-    wheelbase: 288,
-    floor_length_seats_folded: 190,
-    floor_length_seats_up: 107,
-    wheel_arch_width: 94,
-    roof_height: 50,
-    aperture_width: 88,
-    aperture_height: 46,
-    rake_angle_deg: 47.0
-  },
-  {
-    id: "tesla-model-y",
-    name: "Tesla Model Y (2021+)",
-    body_type: "suv",
-    overall_length: 475,
-    overall_width: 192,
-    overall_height: 162,
-    wheelbase: 289,
-    floor_length_seats_folded: 195,
-    floor_length_seats_up: 108,
-    wheel_arch_width: 95,
-    roof_height: 72,
-    aperture_width: 106,
-    aperture_height: 70,
-    rake_angle_deg: 35.0
-  },
-  {
-    id: "toyota-yaris-mk4",
-    name: "Toyota Yaris (Mk4, 2020+)",
-    body_type: "hatchback",
-    overall_length: 394,
-    overall_width: 175,
-    overall_height: 150,
-    wheelbase: 256,
-    floor_length_seats_folded: 124,
-    floor_length_seats_up: 64,
-    wheel_arch_width: 99,
-    roof_height: 68,
-    aperture_width: 98,
-    aperture_height: 65,
-    rake_angle_deg: 31.0
-  },
-  {
-    id: "vauxhall-astra-l",
-    name: "Vauxhall Astra (L, 2022+)",
-    body_type: "hatchback",
-    overall_length: 437,
-    overall_width: 186,
-    overall_height: 144,
-    wheelbase: 267,
-    floor_length_seats_folded: 156,
-    floor_length_seats_up: 85,
-    wheel_arch_width: 102,
-    roof_height: 71,
-    aperture_width: 103,
-    aperture_height: 68,
-    rake_angle_deg: 29.0
-  },
-  {
-    id: "vauxhall-corsa-f",
-    name: "Vauxhall Corsa (F, 2019+)",
-    body_type: "hatchback",
-    overall_length: 406,
-    overall_width: 176,
-    overall_height: 143,
-    wheelbase: 254,
-    floor_length_seats_folded: 130,
-    floor_length_seats_up: 66,
-    wheel_arch_width: 96,
-    roof_height: 68,
-    aperture_width: 95,
-    aperture_height: 62,
-    rake_angle_deg: 32.0
-  },
   {
     id: "vw-golf-mk8",
     name: "Volkswagen Golf (Mk8, 2020+)",
+    make: "Volkswagen",
+    model: "Golf",
+    generation: "Mk8",
+    years: "2020+",
+    brand_style: "vw",
+    aliases: ["VW Golf", "Golf 8", "Golf Mk8"],
     body_type: "hatchback",
     overall_length: 428,
     overall_width: 179,
@@ -1559,86 +1285,6 @@ const defaultCars = [
     aperture_width: 102,
     aperture_height: 67,
     rake_angle_deg: 29.4
-  },
-  {
-    id: "vw-id3",
-    name: "Volkswagen ID.3 (2020+)",
-    body_type: "hatchback",
-    overall_length: 426,
-    overall_width: 181,
-    overall_height: 157,
-    wheelbase: 277,
-    floor_length_seats_folded: 152,
-    floor_length_seats_up: 77,
-    wheel_arch_width: 100,
-    roof_height: 74,
-    aperture_width: 101,
-    aperture_height: 68,
-    rake_angle_deg: 27.5
-  },
-  {
-    id: "vw-tiguan-mk3",
-    name: "Volkswagen Tiguan (Mk3, 2024+)",
-    body_type: "suv",
-    overall_length: 454,
-    overall_width: 184,
-    overall_height: 166,
-    wheelbase: 268,
-    floor_length_seats_folded: 172,
-    floor_length_seats_up: 98,
-    wheel_arch_width: 101,
-    roof_height: 83,
-    aperture_width: 108,
-    aperture_height: 78,
-    rake_angle_deg: 24.0
-  },
-  {
-    id: "volvo-xc40",
-    name: "Volvo XC40 (2018+)",
-    body_type: "suv",
-    overall_length: 443,
-    overall_width: 186,
-    overall_height: 165,
-    wheelbase: 270,
-    floor_length_seats_folded: 164,
-    floor_length_seats_up: 89,
-    wheel_arch_width: 101,
-    roof_height: 75,
-    aperture_width: 104,
-    aperture_height: 74,
-    rake_angle_deg: 22.0
-  },
-  {
-    id: "skoda-octavia-estate",
-    name: "Škoda Octavia Estate (Mk4, 2020+)",
-    body_type: "estate",
-    overall_length: 469,
-    overall_width: 183,
-    overall_height: 147,
-    wheelbase: 268,
-    floor_length_seats_folded: 188,
-    floor_length_seats_up: 109,
-    wheel_arch_width: 101,
-    roof_height: 82,
-    aperture_width: 107,
-    aperture_height: 78,
-    rake_angle_deg: 16.5
-  },
-  {
-    id: "skoda-octavia-hatch",
-    name: "Škoda Octavia Hatch (Mk4, 2020+)",
-    body_type: "hatchback",
-    overall_length: 469,
-    overall_width: 183,
-    overall_height: 147,
-    wheelbase: 268,
-    floor_length_seats_folded: 172,
-    floor_length_seats_up: 105,
-    wheel_arch_width: 101,
-    roof_height: 71,
-    aperture_width: 105,
-    aperture_height: 70,
-    rake_angle_deg: 34.0
   }
 ];
 
@@ -1681,12 +1327,15 @@ let activePresetCategory = 'all';
 // Car Search & Body Filters
 const carPills = document.querySelectorAll('.car-pill');
 const carSearchInput = document.getElementById('car-search-input');
+const carSearchResults = document.getElementById('car-search-results');
 const btnClearCarSearch = document.getElementById('btn-clear-car-search');
 const filterCountRow = document.getElementById('filter-count-row');
 const filterCountText = document.getElementById('filter-count-text');
 const btnResetFilters = document.getElementById('btn-reset-filters');
 let activeCarBodyFilter = 'all';
 let activeCarSearchQuery = '';
+let carSearchDropdownIndex = -1;
+let carSearchMatchedList = [];
 
 // Fleet Matcher Modal
 const btnFleetCheck = document.getElementById('btn-fleet-check');
@@ -1700,8 +1349,11 @@ const fleetStatUp = document.getElementById('fleet-stat-up');
 const fleetStatFolded = document.getElementById('fleet-stat-folded');
 const fleetStatWont = document.getElementById('fleet-stat-wont');
 const fleetTabs = document.querySelectorAll('.fleet-tab');
+const fleetSearchInput = document.getElementById('fleet-search-input');
+const fleetBodyFilter = document.getElementById('fleet-body-filter');
 const fleetCardsGrid = document.getElementById('fleet-cards-grid');
 let activeFleetFilter = 'all';
+let fleetCache = { key: null, data: null, counts: null };
 
 // Fitment Pass Export Modal
 const btnExportPass = document.getElementById('btn-export-pass');
@@ -1857,6 +1509,7 @@ const compareModalBackdrop = document.getElementById('compare-modal-backdrop');
 const btnCloseCompareModal = document.getElementById('btn-close-compare-modal');
 const compareSelectA = document.getElementById('compare-select-a');
 const compareSelectB = document.getElementById('compare-select-b');
+const compareSearchB = document.getElementById('compare-search-b');
 const compareCardsGrid = document.getElementById('compare-cards-grid');
 const compareWinnerBanner = document.getElementById('compare-winner-banner');
 const compareWinnerText = document.getElementById('compare-winner-text');
@@ -1868,10 +1521,13 @@ const customCarBackdrop = document.getElementById('custom-car-backdrop');
 const btnCloseCustomCarModal = document.getElementById('btn-close-custom-car-modal');
 const btnCancelCustomCar = document.getElementById('btn-cancel-custom-car');
 const customCarForm = document.getElementById('custom-car-form');
+const savedCustomCarsSection = document.getElementById('saved-custom-cars-section');
+const savedCustomCarsList = document.getElementById('saved-custom-cars-list');
 
 // Three.js State
 let scene, camera, renderer, controls;
 let car3DGroup = null;
+let apertureOverlayGroup = null;
 let cargo3DMesh = null;
 let plinthGroup = null;
 let gridHelper = null;
@@ -1880,9 +1536,14 @@ let flankFillOpposite = null;
 let bootInteriorLight = null;
 let lastBuiltCarKey = null;
 let needsRender = true;
+let animFrameId = null;
+let isControlsInteracting = false;
 
 function requestRender() {
   needsRender = true;
+  if (!animFrameId && typeof animateThree === 'function' && !document.hidden && renderer && scene && camera) {
+    animFrameId = requestAnimationFrame(animateThree);
+  }
 }
 
 /**
@@ -1994,9 +1655,24 @@ function normalizeCar(raw, index = 0) {
     'rear_window_angle', 'rearwindowangle', 'window_angle', 'rake', 'rear_rake'
   ], 29.4);
 
+  const make = String(raw.make || '').trim() || (name.split(/\s+/)[0] || '');
+  const model = String(raw.model || '').trim();
+  const generation = String(raw.generation || '').trim();
+  const years = String(raw.years || '').trim();
+  const brand_style = String(raw.brand_style || raw.brandStyle || '').trim().toLowerCase();
+  const aliases = Array.isArray(raw.aliases) ? raw.aliases.map(a => String(a)) : [];
+  const searchText = normalizeSearchText([id, name, make, model, generation, years, body_type, ...aliases].join(' '));
+
   return {
     id,
     name,
+    make,
+    model,
+    generation,
+    years,
+    brand_style,
+    aliases,
+    _searchText: searchText,
     body_type,
     overall_length: overallLength,
     overall_width: overallWidth,
@@ -2012,9 +1688,181 @@ function normalizeCar(raw, index = 0) {
   };
 }
 
+function buildGroupedCarOptionsHtml(carList, selectedId) {
+  const customCars = [];
+  const makeMap = new Map();
+
+  carList.forEach(car => {
+    const globalIdx = vehicles.indexOf(car);
+    if (globalIdx < 0) return;
+    if (car.is_custom) {
+      customCars.push({ car, globalIdx });
+    } else {
+      const makeLabel = car.make || (car.name ? car.name.split(/\s+/)[0] : 'Other');
+      if (!makeMap.has(makeLabel)) makeMap.set(makeLabel, []);
+      makeMap.get(makeLabel).push({ car, globalIdx });
+    }
+  });
+
+  const renderOpt = ({ car, globalIdx }) =>
+    `<option value="${globalIdx}" ${car.id === selectedId ? 'selected' : ''}>${escapeHtml(car.name)}</option>`;
+
+  let html = '';
+  if (customCars.length > 0) {
+    html += `<optgroup label="Custom Vehicles">${customCars.map(renderOpt).join('')}</optgroup>`;
+  }
+
+  const sortedMakes = Array.from(makeMap.keys()).sort((a, b) =>
+    a.localeCompare(b, 'en', { sensitivity: 'base' })
+  );
+  sortedMakes.forEach(make => {
+    html += `<optgroup label="${escapeHtml(make)}">${makeMap.get(make).map(renderOpt).join('')}</optgroup>`;
+  });
+
+  return html;
+}
+
+function matchesCarQuery(car, rawQuery) {
+  const q = normalizeSearchText(rawQuery);
+  if (!q) return true;
+  const hay = car._searchText || normalizeSearchText(`${car.name} ${car.id} ${car.body_type}`);
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return tokens.every(tok => hay.includes(tok));
+}
+
+function updateDynamicCarCountUI() {
+  const count = vehicles.length;
+  if (btnOpenFleetPrompt) {
+    btnOpenFleetPrompt.textContent = `Check All ${count} Cars →`;
+  }
+}
+
+function updatePageSeoMetadata(car, isExplicitSelection = false) {
+  if (!car) return;
+  const preselected = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.preselectedCar) || '';
+  const urlParams = new URLSearchParams(window.location.search);
+  const hasCarParam = urlParams.has('car');
+  if (!isExplicitSelection && !preselected && !hasCarParam) return;
+
+  document.title = `${car.name} Boot Dimensions & 3D Fitment Calculator | Will It Fit In The Boot?`;
+  if (!car.is_custom) {
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      canonical.setAttribute('href', `https://www.willitfitintheboot.co.uk/cars/${car.id}/`);
+    }
+  }
+}
+
+function selectCarById(carId, opts = {}) {
+  const targetIdx = vehicles.findIndex(v => v.id === carId);
+  if (targetIdx < 0) return;
+  selectedCar = vehicles[targetIdx];
+  if (carSelect) {
+    // If active body filter hides this car, reset body filter to 'all' so select syncs cleanly
+    const optExists = Array.from(carSelect.options).some(o => parseInt(o.value, 10) === targetIdx);
+    if (!optExists) {
+      activeCarBodyFilter = 'all';
+      carPills.forEach(p => p.classList.toggle('active', p.dataset.body === 'all'));
+      carSelect.innerHTML = buildGroupedCarOptionsHtml(vehicles, selectedCar.id);
+      if (filterCountRow) filterCountRow.style.display = 'none';
+    }
+    carSelect.value = String(targetIdx);
+  }
+  if (!opts.keepUserSeatToggle) {
+    userExplicitSeatToggle = false;
+  }
+  manualAngleSliderValue = null;
+  updatePageSeoMetadata(selectedCar, true);
+  evaluateFitment();
+}
+
+function closeCarSearchDropdown() {
+  if (!carSearchResults || !carSearchInput) return;
+  carSearchResults.hidden = true;
+  carSearchResults.innerHTML = '';
+  carSearchDropdownIndex = -1;
+  carSearchMatchedList = [];
+  carSearchInput.setAttribute('aria-expanded', 'false');
+}
+
+function renderCarSearchDropdown(queryText) {
+  if (!carSearchResults || !carSearchInput) return;
+  const trimmed = (queryText || '').trim();
+  if (btnClearCarSearch) {
+    btnClearCarSearch.style.display = trimmed ? 'block' : 'none';
+  }
+  if (!trimmed) {
+    closeCarSearchDropdown();
+    return;
+  }
+
+  const matched = vehicles.filter(car => {
+    const matchesBody = (activeCarBodyFilter === 'all') || (car.body_type.toLowerCase() === activeCarBodyFilter);
+    return matchesBody && matchesCarQuery(car, trimmed);
+  });
+
+  carSearchMatchedList = matched.slice(0, 25);
+  carSearchDropdownIndex = matched.length > 0 ? 0 : -1;
+  carSearchInput.setAttribute('aria-expanded', 'true');
+  carSearchResults.hidden = false;
+
+  if (matched.length === 0) {
+    trackEmptyCarSearch(trimmed);
+    const issueTitle = encodeURIComponent(`Car Request: ${trimmed}`);
+    const issueBody = encodeURIComponent(`Please add boot dimensions for:\n- Vehicle: ${trimmed}\n- Notes / Year: `);
+    const requestHref = `https://github.com/Jonicus-K/WillItFitInTheBoot/issues/new?title=${issueTitle}&body=${issueBody}`;
+    carSearchResults.innerHTML = `
+      <div class="car-search-empty">
+        <p class="car-search-empty-title">No built-in match for "<strong>${escapeHtml(trimmed)}</strong>"</p>
+        <div class="car-search-empty-actions">
+          <button type="button" class="car-search-empty-btn primary" id="btn-empty-add-custom">➕ Model "${escapeHtml(trimmed)}" as Custom Car</button>
+          <a href="${requestHref}" target="_blank" rel="noopener noreferrer" class="car-search-empty-btn">Request we add it →</a>
+        </div>
+      </div>
+    `;
+    const btnEmptyAdd = document.getElementById('btn-empty-add-custom');
+    if (btnEmptyAdd) {
+      btnEmptyAdd.addEventListener('click', () => {
+        closeCarSearchDropdown();
+        openCustomCarModal(trimmed);
+      });
+    }
+    return;
+  }
+
+  const rowsHtml = carSearchMatchedList.map((car, i) => `
+    <button type="button" class="car-search-option ${i === 0 ? 'focused' : ''}" role="option" aria-selected="${i === 0 ? 'true' : 'false'}" data-car-id="${escapeHtml(car.id)}" data-idx="${i}">
+      <div class="car-search-opt-main">
+        <span class="car-search-opt-name">${escapeHtml(car.name)}</span>
+        <span class="car-search-opt-body">${escapeHtml(car.body_type)}</span>
+      </div>
+      <span class="car-search-opt-meta">${car.floor_length_seats_up}/${car.floor_length_seats_folded}cm floor • ${car.wheel_arch_width}cm wide</span>
+    </button>
+  `).join('');
+
+  const overflowHtml = matched.length > carSearchMatchedList.length
+    ? `<div class="car-search-overflow">Showing first ${carSearchMatchedList.length} of ${matched.length} matches — keep typing to narrow</div>`
+    : '';
+
+  carSearchResults.innerHTML = rowsHtml + overflowHtml;
+  carSearchResults.querySelectorAll('.car-search-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cid = btn.dataset.carId;
+      selectCarById(cid);
+      if (carSearchInput) carSearchInput.value = '';
+      if (btnClearCarSearch) btnClearCarSearch.style.display = 'none';
+      closeCarSearchDropdown();
+    });
+  });
+}
+
+const trackEmptyCarSearch = debounce((query) => {
+  trackEvent('car_search_empty', { query });
+}, 500);
+
 async function init() {
   try {
-    const res = await fetch('data/cars.json');
+    const res = await fetch(`${BASE_PATH}data/cars.json?v=${DATA_VERSION}`);
     if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
     const rawData = await res.json();
     let carArray = [];
@@ -2033,7 +1881,6 @@ async function init() {
   if (!vehicles || vehicles.length === 0) {
     vehicles = defaultCars.map((car, idx) => normalizeCar(car, idx));
   }
-
 
   // Load saved custom vehicles from localStorage
   try {
@@ -2058,21 +1905,22 @@ async function init() {
 
   // Backward compatibility alias table for legacy car URLs
   const CAR_ID_ALIASES = {
-    'bmw-3-series-saloon-e90': 'bmw-i4',
+    'bmw-3-series-saloon-e90': 'bmw-3-series-saloon',
     'bmw-3-series-g20': 'bmw-3-series-saloon',
     'ford-fiesta-mk7': 'ford-fiesta-mk8',
     'ford-focus-mk2': 'ford-focus-mk4',
     'ford-focus-estate-mk4': 'ford-focus-estate',
     'honda-civic-mk8': 'honda-civic-mk11',
-    'nissan-qashqai-mk1': 'hyundai-ioniq-5',
-    'skoda-octavia-estate-mk2': 'skoda-octavia-hatch',
+    'nissan-qashqai-mk1': 'nissan-qashqai-mk3',
+    'skoda-octavia-estate-mk2': 'skoda-octavia-estate',
     'vauxhall-astra-h': 'vauxhall-astra-l',
-    'vw-golf-mk5': 'vw-id3'
+    'vw-golf-mk5': 'vw-golf-mk8'
   };
 
-  // URL parameter support for direct deep-linking & SEO landing pages
+  // URL parameter & static preselected car support for direct deep-linking & SEO landing pages
   const urlParams = new URLSearchParams(window.location.search);
-  let paramCar = urlParams.get('car');
+  const preselectedCar = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.preselectedCar) || '';
+  let paramCar = urlParams.get('car') || preselectedCar;
   if (paramCar && CAR_ID_ALIASES[paramCar.toLowerCase()]) {
     paramCar = CAR_ID_ALIASES[paramCar.toLowerCase()];
   }
@@ -2099,19 +1947,11 @@ async function init() {
     if (selectedIdx < 0) selectedIdx = 0;
   }
 
-  carSelect.innerHTML = vehicles
-    .map((car, idx) => `<option value="${idx}" ${idx === selectedIdx ? 'selected' : ''}>${car.name}</option>`)
-    .join('');
-
-  carSelect.value = String(selectedIdx);
   selectedCar = vehicles[selectedIdx];
-
-  if (urlParams.has('unit')) {
-    const u = urlParams.get('unit').toLowerCase();
-    if (u === 'in' || u === 'inch' || u === 'inches') {
-      switchUnit('in');
-    }
-  }
+  carSelect.innerHTML = buildGroupedCarOptionsHtml(vehicles, selectedCar.id);
+  carSelect.value = String(selectedIdx);
+  updateDynamicCarCountUI();
+  updatePageSeoMetadata(selectedCar, false);
 
   const paramItem = urlParams.get('item');
   if (paramItem) {
@@ -2137,6 +1977,13 @@ async function init() {
     }
   }
 
+  if (urlParams.has('unit')) {
+    const u = urlParams.get('unit').toLowerCase();
+    if (u === 'in' || u === 'inch' || u === 'inches') {
+      switchUnit('in', { silent: true });
+    }
+  }
+
   if (urlParams.has('length')) cargoLengthInput.value = urlParams.get('length');
   else if (urlParams.has('l')) cargoLengthInput.value = urlParams.get('l');
 
@@ -2145,6 +1992,30 @@ async function init() {
 
   if (urlParams.has('height')) cargoHeightInput.value = urlParams.get('height');
   else if (urlParams.has('h')) cargoHeightInput.value = urlParams.get('h');
+
+  if (urlParams.has('qty')) {
+    const q = parseInt(urlParams.get('qty'), 10);
+    if (q >= 1 && q <= 3) {
+      itemQuantity = q;
+      qtyButtons.forEach(b => b.classList.toggle('active', parseInt(b.dataset.qty, 10) === q));
+    }
+  }
+
+  if (urlParams.get('mode') === 'bundle') {
+    const bParam = urlParams.get('bundle');
+    const matchedBundle = bParam && tripBundles.find(b => b.id === bParam);
+    if (matchedBundle) activeBundleId = matchedBundle.id;
+    activeLoadMode = 'bundle';
+    loadModeTabs.forEach(t => {
+      const isBundle = t.dataset.mode === 'bundle';
+      t.classList.toggle('active', isBundle);
+      t.setAttribute('aria-selected', isBundle ? 'true' : 'false');
+    });
+    if (singleItemContainer) singleItemContainer.style.display = 'none';
+    if (bundlesContainer) bundlesContainer.style.display = 'flex';
+    if (qtyToggleWrap) qtyToggleWrap.style.display = 'none';
+    bundleButtons.forEach(b => b.classList.toggle('active', b.dataset.bundle === activeBundleId));
+  }
 
   if (urlParams.has('seats') || urlParams.has('seatsFolded')) {
     const val = (urlParams.get('seats') || urlParams.get('seatsFolded')).toLowerCase();
@@ -2168,7 +2039,7 @@ async function init() {
    ENHANCED FEATURES: UNITS, CAR FILTERS, FLEET MATCHER & FITMENT PASS
    ========================================================================== */
 
-function switchUnit(newUnit) {
+function switchUnit(newUnit, opts = {}) {
   if (newUnit === currentUnit) return;
   const currentL = parseFloat(cargoLengthInput.value) || 0;
   const currentW = parseFloat(cargoWidthInput.value) || 0;
@@ -2202,8 +2073,10 @@ function switchUnit(newUnit) {
   if (unitLabelW) unitLabelW.textContent = newUnit;
   if (unitLabelH) unitLabelH.textContent = newUnit;
 
-  evaluateFitment();
-  showToast(`Switched units to ${newUnit === 'in' ? 'Inches' : 'Centimeters'}`);
+  if (!opts.silent) {
+    evaluateFitment();
+    showToast(`Switched units to ${newUnit === 'in' ? 'Inches' : 'Centimeters'}`);
+  }
 }
 
 function filterPresetCategories(cat) {
@@ -2224,13 +2097,11 @@ function filterPresetCategories(cat) {
 
 function populateCarSelect(filterType = 'all', searchQuery = '') {
   activeCarBodyFilter = filterType;
-  activeCarSearchQuery = searchQuery.trim().toLowerCase();
+  activeCarSearchQuery = searchQuery.trim();
 
   const filtered = vehicles.filter(car => {
     const matchesBody = (activeCarBodyFilter === 'all') || (car.body_type.toLowerCase() === activeCarBodyFilter);
-    const matchesSearch = !activeCarSearchQuery ||
-      car.name.toLowerCase().includes(activeCarSearchQuery) ||
-      car.id.toLowerCase().includes(activeCarSearchQuery);
+    const matchesSearch = !activeCarSearchQuery || matchesCarQuery(car, activeCarSearchQuery);
     return matchesBody && matchesSearch;
   });
 
@@ -2247,13 +2118,9 @@ function populateCarSelect(filterType = 'all', searchQuery = '') {
 
   const chosenCar = filtered[targetIdx];
   const globalIdx = vehicles.findIndex(v => v.id === chosenCar.id);
+  const changedCar = !selectedCar || selectedCar.id !== chosenCar.id;
 
-  carSelect.innerHTML = filtered.map(car => {
-    const gIdx = vehicles.findIndex(v => v.id === car.id);
-    const isSelected = gIdx === globalIdx;
-    return `<option value="${gIdx}" ${isSelected ? 'selected' : ''}>${car.name}</option>`;
-  }).join('');
-
+  carSelect.innerHTML = buildGroupedCarOptionsHtml(filtered, chosenCar.id);
   carSelect.value = String(globalIdx);
   selectedCar = vehicles[globalIdx];
 
@@ -2270,7 +2137,10 @@ function populateCarSelect(filterType = 'all', searchQuery = '') {
     btnClearCarSearch.style.display = activeCarSearchQuery ? 'block' : 'none';
   }
 
-  evaluateFitment();
+  if (changedCar) {
+    updatePageSeoMetadata(selectedCar, true);
+    evaluateFitment();
+  }
 }
 
 function openFleetModal() {
@@ -2301,50 +2171,65 @@ function renderFleetModal() {
     : `${Math.round(cmL)} × ${Math.round(cmW)} × ${Math.round(cmH)} cm (${(cmL / 2.54).toFixed(1)} × ${(cmW / 2.54).toFixed(1)} × ${(cmH / 2.54).toFixed(1)} in)`;
 
   if (fleetModalSubtitle) {
-    fleetModalSubtitle.textContent = `Cargo: ${dimsLabel}`;
+    fleetModalSubtitle.textContent = itemQuantity > 1
+      ? `Cargo: ${itemQuantity}× ${dimsLabel}`
+      : `Cargo: ${dimsLabel}`;
   }
 
-  let countUp = 0;
-  let countFolded = 0;
-  let countWont = 0;
+  const cacheKey = `${Math.round(cmL * 10)}_${Math.round(cmW * 10)}_${Math.round(cmH * 10)}_${itemQuantity}_${vehicles.length}`;
+  let fleetData, counts;
 
-  const fleetData = vehicles.map(car => {
-    const outcomeUp = solveAllFitmentAngles(car, cmL, cmW, cmH, false);
-    const fitsUp = outcomeUp.optimal.status !== 'colliding';
-    const outcomeFolded = solveAllFitmentAngles(car, cmL, cmW, cmH, true);
-    const fitsFolded = outcomeFolded.optimal.status !== 'colliding';
+  if (fleetCache.key === cacheKey && fleetCache.data) {
+    fleetData = fleetCache.data;
+    counts = fleetCache.counts;
+  } else {
+    let countUp = 0;
+    let countFolded = 0;
+    let countWont = 0;
 
-    let category = 'wont_fit';
-    let label = "Won't Fit";
-    let reqFolded = false;
+    fleetData = vehicles.map(car => {
+      const outcomeUp = solveAllFitmentAngles(car, cmL, cmW, cmH, false, itemQuantity);
+      const fitsUp = outcomeUp.optimal.status !== 'colliding';
+      const outcomeFolded = solveAllFitmentAngles(car, cmL, cmW, cmH, true, itemQuantity);
+      const fitsFolded = outcomeFolded.optimal.status !== 'colliding';
 
-    if (fitsUp) {
-      category = 'seats_up';
-      label = 'Fits (Seats Up)';
-      countUp++;
-    } else if (fitsFolded) {
-      category = 'seats_folded';
-      label = 'Seats Folded';
-      reqFolded = true;
-      countFolded++;
-    } else {
-      category = 'wont_fit';
-      label = 'Too Large';
-      reqFolded = true;
-      countWont++;
-    }
+      let category = 'wont_fit';
+      let label = "Won't Fit";
+      let reqFolded = false;
 
-    return {
-      car,
-      category,
-      label,
-      reqFolded,
-      floorUp: car.floor_length_seats_up,
-      floorFolded: car.floor_length_seats_folded,
-      archWidth: car.wheel_arch_width,
-      roofHeight: car.roof_height
-    };
-  });
+      if (fitsUp) {
+        category = 'seats_up';
+        label = 'Fits (Seats Up)';
+        countUp++;
+      } else if (fitsFolded) {
+        category = 'seats_folded';
+        label = 'Seats Folded';
+        reqFolded = true;
+        countFolded++;
+      } else {
+        category = 'wont_fit';
+        label = 'Too Large';
+        reqFolded = true;
+        countWont++;
+      }
+
+      return {
+        car,
+        category,
+        label,
+        reqFolded,
+        floorUp: car.floor_length_seats_up,
+        floorFolded: car.floor_length_seats_folded,
+        archWidth: car.wheel_arch_width,
+        roofHeight: car.roof_height
+      };
+    });
+
+    counts = { countUp, countFolded, countWont };
+    fleetCache = { key: cacheKey, data: fleetData, counts };
+  }
+
+  const { countUp, countFolded, countWont } = counts;
 
   if (fleetStatUp) fleetStatUp.textContent = countUp;
   if (fleetStatFolded) fleetStatFolded.textContent = countFolded;
@@ -2359,16 +2244,21 @@ function renderFleetModal() {
     else if (f === 'wont_fit') tab.textContent = `Won't Fit (${countWont})`;
   });
 
+  const modalSearch = fleetSearchInput ? fleetSearchInput.value : '';
+  const modalBody = fleetBodyFilter ? fleetBodyFilter.value : 'all';
+
   const filtered = fleetData.filter(item => {
-    if (activeFleetFilter === 'all') return true;
-    if (activeFleetFilter === 'fits') return item.category === 'seats_up' || item.category === 'seats_folded';
-    return item.category === activeFleetFilter;
+    if (activeFleetFilter === 'fits' && item.category !== 'seats_up' && item.category !== 'seats_folded') return false;
+    if (activeFleetFilter !== 'all' && activeFleetFilter !== 'fits' && item.category !== activeFleetFilter) return false;
+    if (modalBody !== 'all' && item.car.body_type.toLowerCase() !== modalBody) return false;
+    if (modalSearch && !matchesCarQuery(item.car, modalSearch)) return false;
+    return true;
   });
 
   if (!fleetCardsGrid) return;
 
   if (filtered.length === 0) {
-    fleetCardsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 0.9rem;">No vehicles found in this category for the current dimensions.</div>';
+    fleetCardsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 0.9rem;">No vehicles found matching the current filters.</div>';
     return;
   }
 
@@ -2380,13 +2270,13 @@ function renderFleetModal() {
     const icon = isUp ? '✓' : (isFolded ? '💺' : '✕');
 
     return `
-      <div class="fleet-card" data-car-id="${item.car.id}" data-req-folded="${item.reqFolded}">
+      <div class="fleet-card" data-car-id="${escapeHtml(item.car.id)}" data-req-folded="${item.reqFolded}">
         <div class="fleet-card-header">
           <div class="fleet-card-top-row">
-            <span class="fleet-body-tag">${item.car.body_type}</span>
+            <span class="fleet-body-tag">${escapeHtml(item.car.body_type)}</span>
             <span class="${pillClass}">${icon} ${item.label}</span>
           </div>
-          <div class="fleet-card-name">${item.car.name} ${isCurrent ? '<span style="color:#38bdf8; font-size:0.75rem;">(Active)</span>' : ''}</div>
+          <div class="fleet-card-name">${escapeHtml(item.car.name)} ${isCurrent ? '<span style="color:#38bdf8; font-size:0.75rem;">(Active)</span>' : ''}</div>
         </div>
         <div class="fleet-specs-mini">
           <span>Floor: <strong>${item.floorUp} / ${item.floorFolded}cm</strong></span>
@@ -2394,7 +2284,7 @@ function renderFleetModal() {
           <span>Roof: <strong>${item.roofHeight}cm</strong></span>
           <span>Aperture: <strong>${item.car.aperture_width}×${item.car.aperture_height}cm</strong></span>
         </div>
-        <button type="button" class="btn-select-fleet-car" data-car-id="${item.car.id}" data-req-folded="${item.reqFolded}">
+        <button type="button" class="btn-select-fleet-car" data-car-id="${escapeHtml(item.car.id)}" data-req-folded="${item.reqFolded}">
           ${isCurrent ? 'Currently Loaded' : 'Load This Car in 3D →'}
         </button>
       </div>
@@ -2406,17 +2296,11 @@ function renderFleetModal() {
       e.stopPropagation();
       const carId = btn.dataset.carId;
       const reqFolded = btn.dataset.reqFolded === 'true';
-      const targetIdx = vehicles.findIndex(v => v.id === carId);
-      if (targetIdx >= 0) {
-        carSelect.value = String(targetIdx);
-        selectedCar = vehicles[targetIdx];
-        foldSeatsCheckbox.checked = reqFolded;
-        userExplicitSeatToggle = true;
-        manualAngleSliderValue = null;
-        closeFleetModal();
-        evaluateFitment();
-        showToast(`Loaded ${selectedCar.name}!`);
-      }
+      foldSeatsCheckbox.checked = reqFolded;
+      closeFleetModal();
+      selectCarById(carId, { keepUserSeatToggle: true });
+      userExplicitSeatToggle = true;
+      showToast(`Loaded ${selectedCar.name}!`);
     });
   });
 }
@@ -2792,7 +2676,7 @@ function updateBundleManifest(bundle) {
     const u = currentUnit === 'in' ? 'in' : 'cm';
 
     row.innerHTML = `
-      <span class="manifest-item-name">${item.name}</span>
+      <span class="manifest-item-name">${escapeHtml(item.name)}</span>
       <span class="manifest-item-dims">${unitL} × ${unitW} × ${unitH} ${u} (${litres}L)</span>
     `;
     itemsList.appendChild(row);
@@ -2938,14 +2822,34 @@ function openCompareModal() {
   if (altIdx >= 0) carBIdx = altIdx;
 
   if (compareSelectA) {
-    compareSelectA.innerHTML = vehicles.map((c, i) => `<option value="${i}" ${i === carAIdx ? 'selected' : ''}>${c.name}</option>`).join('');
+    compareSelectA.innerHTML = buildGroupedCarOptionsHtml(vehicles, selectedCar ? selectedCar.id : '');
     compareSelectA.value = String(carAIdx >= 0 ? carAIdx : 0);
   }
+  if (compareSearchB) {
+    compareSearchB.value = '';
+  }
   if (compareSelectB) {
-    compareSelectB.innerHTML = vehicles.map((c, i) => `<option value="${i}" ${i === carBIdx ? 'selected' : ''}>${c.name}</option>`).join('');
+    const carB = vehicles[carBIdx] || vehicles[0];
+    compareSelectB.innerHTML = buildGroupedCarOptionsHtml(vehicles, carB ? carB.id : '');
     compareSelectB.value = String(carBIdx);
   }
 
+  renderCompareModal();
+}
+
+function filterCompareSelectB(queryText) {
+  if (!compareSelectB) return;
+  const currentBIdx = parseInt(compareSelectB.value, 10);
+  const currentB = !isNaN(currentBIdx) ? vehicles[currentBIdx] : null;
+  const filtered = queryText ? vehicles.filter(c => matchesCarQuery(c, queryText)) : vehicles;
+  if (filtered.length === 0) {
+    compareSelectB.innerHTML = '<option value="" disabled selected>No matching cars</option>';
+    return;
+  }
+  const targetCar = (currentB && filtered.some(c => c.id === currentB.id)) ? currentB : filtered[0];
+  const targetIdx = vehicles.indexOf(targetCar);
+  compareSelectB.innerHTML = buildGroupedCarOptionsHtml(filtered, targetCar.id);
+  compareSelectB.value = String(targetIdx);
   renderCompareModal();
 }
 
@@ -2974,8 +2878,8 @@ function renderCompareModal() {
 
   const seatsFolded = foldSeatsCheckbox.checked;
 
-  const outcomeA = solveAllFitmentAngles(carA, rawL, rawW, rawH, seatsFolded);
-  const outcomeB = solveAllFitmentAngles(carB, rawL, rawW, rawH, seatsFolded);
+  const outcomeA = solveAllFitmentAngles(carA, rawL, rawW, rawH, seatsFolded, itemQuantity);
+  const outcomeB = solveAllFitmentAngles(carB, rawL, rawW, rawH, seatsFolded, itemQuantity);
 
   const statusA = outcomeA.optimal.status;
   const statusB = outcomeB.optimal.status;
@@ -2998,9 +2902,9 @@ function renderCompareModal() {
         <div class="compare-card-header">
           <div class="compare-card-title-row">
             <span class="compare-role-tag">${isPrimary ? 'Primary Selection' : 'Challenger'}</span>
-            <span class="compare-body-badge">${car.body_type.toUpperCase()}</span>
+            <span class="compare-body-badge">${escapeHtml(car.body_type.toUpperCase())}</span>
           </div>
-          <h3 class="compare-car-name">${car.name}</h3>
+          <h3 class="compare-car-name">${escapeHtml(car.name)}</h3>
           <div class="compare-fit-status-row">
             ${renderBadge(outcome.optimal.status)}
             <span class="compare-litres-badge">${bootLitres} Litres</span>
@@ -3026,7 +2930,7 @@ function renderCompareModal() {
           </div>
           <div class="compare-spec-row">
             <span class="spec-label">Fitment Strategy:</span>
-            <strong class="spec-val">${outcome.optimal.heading}</strong>
+            <strong class="spec-val">${escapeHtml(outcome.optimal.heading)}</strong>
           </div>
         </div>
 
@@ -3046,10 +2950,8 @@ function renderCompareModal() {
     btn.addEventListener('click', () => {
       const targetIdx = parseInt(btn.dataset.carIdx, 10);
       if (!isNaN(targetIdx) && vehicles[targetIdx]) {
-        selectedCar = vehicles[targetIdx];
-        carSelect.value = String(targetIdx);
         closeCompareModal();
-        evaluateFitment();
+        selectCarById(vehicles[targetIdx].id);
         showToast(`Loaded ${selectedCar.name}`);
       }
     });
@@ -3058,19 +2960,21 @@ function renderCompareModal() {
   if (compareWinnerText) {
     const aFits = statusA !== 'colliding';
     const bFits = statusB !== 'colliding';
+    const safeNameA = escapeHtml(carA.name);
+    const safeNameB = escapeHtml(carB.name);
 
     if (aFits && !bFits) {
-      compareWinnerText.innerHTML = `<strong>${carA.name} Wins:</strong> Successfully fits your cargo, whereas ${carB.name} cannot fit it without overhang.`;
+      compareWinnerText.innerHTML = `<strong>${safeNameA} Wins:</strong> Successfully fits your cargo, whereas ${safeNameB} cannot fit it without overhang.`;
     } else if (!aFits && bFits) {
-      compareWinnerText.innerHTML = `<strong>${carB.name} Wins:</strong> Successfully accommodates this item! ${carA.name} is too small.`;
+      compareWinnerText.innerHTML = `<strong>${safeNameB} Wins:</strong> Successfully accommodates this item! ${safeNameA} is too small.`;
     } else if (aFits && bFits) {
       const volDiff = bootLitresA - bootLitresB;
-      const floorDiff = (seatsFolded ? carA.floor_length_seats_folded : carA.floor_length_seats_up) - 
+      const floorDiff = (seatsFolded ? carA.floor_length_seats_folded : carA.floor_length_seats_up) -
                         (seatsFolded ? carB.floor_length_seats_folded : carB.floor_length_seats_up);
       if (volDiff > 0) {
-        compareWinnerText.innerHTML = `<strong>Both vehicles fit!</strong> ${carA.name} offers <strong>+${volDiff} L</strong> more boot capacity and <strong>${floorDiff >= 0 ? '+' : ''}${floorDiff} cm</strong> floor length.`;
+        compareWinnerText.innerHTML = `<strong>Both vehicles fit!</strong> ${safeNameA} offers <strong>+${volDiff} L</strong> more boot capacity and <strong>${floorDiff >= 0 ? '+' : ''}${floorDiff} cm</strong> floor length.`;
       } else if (volDiff < 0) {
-        compareWinnerText.innerHTML = `<strong>Both vehicles fit!</strong> ${carB.name} offers <strong>+${Math.abs(volDiff)} L</strong> more boot capacity and <strong>${-floorDiff >= 0 ? '+' : ''}${-floorDiff} cm</strong> floor length.`;
+        compareWinnerText.innerHTML = `<strong>Both vehicles fit!</strong> ${safeNameB} offers <strong>+${Math.abs(volDiff)} L</strong> more boot capacity and <strong>${-floorDiff >= 0 ? '+' : ''}${-floorDiff} cm</strong> floor length.`;
       } else {
         compareWinnerText.innerHTML = `<strong>Both vehicles fit equally well!</strong> Identical calculated boot capacity.`;
       }
@@ -3080,13 +2984,94 @@ function renderCompareModal() {
   }
 }
 
-function openCustomCarModal() {
+function renderSavedCustomCars() {
+  if (!savedCustomCarsSection || !savedCustomCarsList) return;
+  const customList = vehicles.filter(v => v.is_custom);
+  if (customList.length === 0) {
+    savedCustomCarsSection.hidden = true;
+    savedCustomCarsList.innerHTML = '';
+    return;
+  }
+
+  savedCustomCarsSection.hidden = false;
+  savedCustomCarsList.innerHTML = customList.map(car => `
+    <div class="saved-custom-car-row">
+      <div class="saved-custom-car-info">
+        <span class="saved-custom-car-name">${escapeHtml(car.name)}</span>
+        <span class="saved-custom-car-meta">${escapeHtml(car.body_type)} • ${car.floor_length_seats_up}/${car.floor_length_seats_folded} cm</span>
+      </div>
+      <div class="saved-custom-car-actions">
+        <button type="button" class="saved-custom-load-btn" data-car-id="${escapeHtml(car.id)}">Load</button>
+        <button type="button" class="saved-custom-del-btn" data-car-id="${escapeHtml(car.id)}" aria-label="Delete ${escapeHtml(car.name)}">Delete</button>
+      </div>
+    </div>
+  `).join('');
+
+  savedCustomCarsList.querySelectorAll('.saved-custom-load-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      closeCustomCarModal();
+      selectCarById(btn.dataset.carId);
+      showToast(`Loaded ${selectedCar.name}`);
+    });
+  });
+
+  savedCustomCarsList.querySelectorAll('.saved-custom-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      deleteCustomCar(btn.dataset.carId);
+    });
+  });
+}
+
+function deleteCustomCar(carId) {
+  const idx = vehicles.findIndex(v => v.id === carId && v.is_custom);
+  if (idx < 0) return;
+  const removed = vehicles[idx];
+  vehicles.splice(idx, 1);
+
+  try {
+    const existing = localStorage.getItem('wib_custom_cars');
+    if (existing) {
+      const parsed = JSON.parse(existing);
+      if (Array.isArray(parsed)) {
+        const next = parsed.filter(c => c.id !== carId);
+        localStorage.setItem('wib_custom_cars', JSON.stringify(next));
+      }
+    }
+  } catch (err) {
+    console.warn('Failed updating wib_custom_cars in localStorage:', err);
+  }
+
+  fleetCache = { key: null, data: null, counts: null };
+  updateDynamicCarCountUI();
+
+  if (selectedCar && selectedCar.id === carId) {
+    const fallback = vehicles.find(v => v.id === 'vw-golf-mk8') || vehicles[0];
+    selectedCar = fallback;
+  }
+
+  populateCarSelect(activeCarBodyFilter, '');
+  if (carSelect && selectedCar) {
+    const nextIdx = vehicles.indexOf(selectedCar);
+    if (nextIdx >= 0) carSelect.value = String(nextIdx);
+  }
+  renderSavedCustomCars();
+  evaluateFitment();
+  showToast(`Deleted "${removed.name}"`);
+}
+
+function openCustomCarModal(prefillName = '') {
   if (!customCarModal) return;
+  renderSavedCustomCars();
   customCarModal.classList.add('open', 'active');
   customCarModal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
   const nameInput = document.getElementById('custom-car-name');
-  if (nameInput) setTimeout(() => nameInput.focus(), 100);
+  if (nameInput) {
+    if (typeof prefillName === 'string' && prefillName.trim()) {
+      nameInput.value = prefillName.trim();
+    }
+    setTimeout(() => nameInput.focus(), 100);
+  }
 }
 
 function closeCustomCarModal() {
@@ -3118,9 +3103,10 @@ function handleCustomCarSubmit(e) {
 
   const id = `custom-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`;
 
-  const customCar = {
+  const customCar = normalizeCar({
     id,
     name: `${name} (Custom)`,
+    make: 'Custom Vehicles',
     body_type,
     overall_length: Math.max(420, floor_length_seats_folded + 270),
     overall_width: wheel_arch_width + 80,
@@ -3132,9 +3118,9 @@ function handleCustomCarSubmit(e) {
     roof_height,
     aperture_width,
     aperture_height,
-    rake_angle_deg: body_type === 'estate' ? 22 : body_type === 'suv' ? 26 : body_type === 'saloon' ? 47 : 29.5,
-    is_custom: true
-  };
+    rake_angle_deg: body_type === 'estate' ? 22 : body_type === 'suv' ? 26 : body_type === 'saloon' ? 47 : 29.5
+  });
+  customCar.is_custom = true;
 
   try {
     let saved = [];
@@ -3148,8 +3134,12 @@ function handleCustomCarSubmit(e) {
   }
 
   vehicles.unshift(customCar);
+  fleetCache = { key: null, data: null, counts: null };
+  updateDynamicCarCountUI();
 
-  populateCarSelect(activeCarBodyFilter, activeCarSearchQuery);
+  activeCarBodyFilter = 'all';
+  carPills.forEach(p => p.classList.toggle('active', p.dataset.body === 'all'));
+  carSelect.innerHTML = buildGroupedCarOptionsHtml(vehicles, id);
   const newIdx = vehicles.findIndex(v => v.id === id);
   carSelect.value = String(newIdx >= 0 ? newIdx : 0);
   selectedCar = customCar;
@@ -3224,10 +3214,15 @@ function attachEvents() {
   if (compareSelectB) {
     compareSelectB.addEventListener('change', renderCompareModal);
   }
+  if (compareSearchB) {
+    compareSearchB.addEventListener('input', debounce((e) => {
+      filterCompareSelectB(e.target.value);
+    }, 100));
+  }
 
   // Custom Car Builder Modal
   if (btnOpenCustomCar) {
-    btnOpenCustomCar.addEventListener('click', openCustomCarModal);
+    btnOpenCustomCar.addEventListener('click', () => openCustomCarModal(''));
   }
   if (btnCloseCustomCarModal) {
     btnCloseCustomCarModal.addEventListener('click', closeCustomCarModal);
@@ -3265,17 +3260,75 @@ function attachEvents() {
     });
   });
 
-  // Car Search Input
+  // Car Search Combobox (filters dropdown without rebuilding 3D on every keystroke)
   if (carSearchInput) {
+    const onSearchInput = debounce((val) => {
+      renderCarSearchDropdown(val);
+    }, 80);
+
     carSearchInput.addEventListener('input', (e) => {
-      populateCarSelect(activeCarBodyFilter, e.target.value);
+      if (btnClearCarSearch) {
+        btnClearCarSearch.style.display = e.target.value.trim() ? 'block' : 'none';
+      }
+      onSearchInput(e.target.value);
+    });
+
+    carSearchInput.addEventListener('focus', () => {
+      if (carSearchInput.value.trim()) {
+        renderCarSearchDropdown(carSearchInput.value);
+      }
+    });
+
+    carSearchInput.addEventListener('keydown', (e) => {
+      if (!carSearchResults || carSearchResults.hidden) return;
+      const options = carSearchResults.querySelectorAll('.car-search-option');
+      if (e.key === 'Escape') {
+        closeCarSearchDropdown();
+        return;
+      }
+      if (options.length === 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        carSearchDropdownIndex = (carSearchDropdownIndex + 1) % options.length;
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        carSearchDropdownIndex = (carSearchDropdownIndex - 1 + options.length) % options.length;
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const chosen = carSearchMatchedList[Math.max(0, carSearchDropdownIndex)];
+        if (chosen) {
+          selectCarById(chosen.id);
+          carSearchInput.value = '';
+          if (btnClearCarSearch) btnClearCarSearch.style.display = 'none';
+          closeCarSearchDropdown();
+        }
+        return;
+      } else {
+        return;
+      }
+
+      options.forEach((opt, i) => {
+        const isFocus = i === carSearchDropdownIndex;
+        opt.classList.toggle('focused', isFocus);
+        opt.setAttribute('aria-selected', isFocus ? 'true' : 'false');
+        if (isFocus) opt.scrollIntoView({ block: 'nearest' });
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      const wrap = carSearchInput.closest('.car-search-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        closeCarSearchDropdown();
+      }
     });
   }
 
   if (btnClearCarSearch) {
     btnClearCarSearch.addEventListener('click', () => {
       if (carSearchInput) carSearchInput.value = '';
-      populateCarSelect(activeCarBodyFilter, '');
+      btnClearCarSearch.style.display = 'none';
+      closeCarSearchDropdown();
       if (carSearchInput) carSearchInput.focus();
     });
   }
@@ -3283,6 +3336,7 @@ function attachEvents() {
   if (btnResetFilters) {
     btnResetFilters.addEventListener('click', () => {
       if (carSearchInput) carSearchInput.value = '';
+      closeCarSearchDropdown();
       carPills.forEach(p => p.classList.toggle('active', p.dataset.body === 'all'));
       populateCarSelect('all', '');
     });
@@ -3300,6 +3354,14 @@ function attachEvents() {
   }
   if (fleetModalBackdrop) {
     fleetModalBackdrop.addEventListener('click', closeFleetModal);
+  }
+  if (fleetSearchInput) {
+    fleetSearchInput.addEventListener('input', debounce(() => {
+      renderFleetModal();
+    }, 100));
+  }
+  if (fleetBodyFilter) {
+    fleetBodyFilter.addEventListener('change', renderFleetModal);
   }
 
   fleetTabs.forEach(tab => {
@@ -3383,12 +3445,13 @@ function attachEvents() {
     }
   });
 
+  const debouncedEvaluateFitment = debounce(evaluateFitment, 120);
   [cargoLengthInput, cargoWidthInput, cargoHeightInput].forEach(input => {
     input.addEventListener('input', () => {
       clearActivePresets();
       manualAngleSliderValue = null;
       userExplicitSeatToggle = false;
-      evaluateFitment();
+      debouncedEvaluateFitment();
     });
   });
 
@@ -3401,6 +3464,7 @@ function attachEvents() {
     }
     manualAngleSliderValue = null;
     userExplicitSeatToggle = false;
+    updatePageSeoMetadata(selectedCar, true);
     evaluateFitment();
   });
 
@@ -3480,11 +3544,10 @@ function attachEvents() {
   if (btnXRayToggle) {
     btnXRayToggle.addEventListener('click', () => {
       xRayMode = xRayMode < 0.85 ? 1.0 : 0.70;
-      btnXRayToggle.textContent = xRayMode < 0.85 ? '🚗 Solid Paint' : '👁️ See Inside';
-      btnXRayToggle.classList.toggle('active', xRayMode < 0.85);
-      if (selectedCar && lastFitResult) {
-        update3DStudio(selectedCar, foldSeatsCheckbox.checked, lastFitResult);
-      }
+      const isGhost = xRayMode < 0.85;
+      btnXRayToggle.textContent = isGhost ? '🚗 Solid Paint' : '👁️ See Inside';
+      btnXRayToggle.classList.toggle('active', isGhost);
+      applyXRayMode(isGhost);
     });
   }
 
@@ -3492,8 +3555,8 @@ function attachEvents() {
     btnToggleAdvanced.addEventListener('click', () => {
       const isCollapsed = advancedControlsPanel.classList.toggle('collapsed');
       btnToggleAdvanced.innerHTML = isCollapsed
-        ? '⚙️ Adjust Angles (Optional) ▾'
-        : '⚙️ Hide Angle Controls ▴';
+        ? '<span>⚙️ Tilt ▾</span>'
+        : '<span>⚙️ Hide Tilt ▴</span>';
       btnToggleAdvanced.classList.toggle('active', !isCollapsed);
     });
   }
@@ -3576,12 +3639,24 @@ function attachEvents() {
       if (selectedCar && selectedCar.id) {
         shareUrl.searchParams.set('car', selectedCar.id);
       }
-      shareUrl.searchParams.set('l', cargoLengthInput.value || 0);
-      shareUrl.searchParams.set('w', cargoWidthInput.value || 0);
-      shareUrl.searchParams.set('h', cargoHeightInput.value || 0);
+      if (activeLoadMode === 'bundle') {
+        shareUrl.searchParams.set('mode', 'bundle');
+        shareUrl.searchParams.set('bundle', activeBundleId);
+      } else {
+        shareUrl.searchParams.set('l', cargoLengthInput.value || 0);
+        shareUrl.searchParams.set('w', cargoWidthInput.value || 0);
+        shareUrl.searchParams.set('h', cargoHeightInput.value || 0);
+        if (currentUnit !== 'cm') {
+          shareUrl.searchParams.set('unit', currentUnit);
+        }
+        if (itemQuantity > 1) {
+          shareUrl.searchParams.set('qty', String(itemQuantity));
+        }
+      }
       shareUrl.searchParams.set('seats', foldSeatsCheckbox.checked ? 'down' : 'up');
 
       const urlString = shareUrl.toString();
+      trackEvent('share_link', { car: selectedCar ? selectedCar.id : '', mode: activeLoadMode });
       try {
         window.history.replaceState({}, '', shareUrl.search);
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4655,7 +4730,7 @@ function evaluateFitment() {
       : `📐 Fits With A Tilt (~${Math.round(activeResult.angle)}°, Seats In Place)`;
   } else {
     const canFitFolded = !seatsFolded && (
-      (parseFloat(cargoLengthInput.value) || 0) <= selectedCar.floor_length_seats_folded
+      rawL <= selectedCar.floor_length_seats_folded
     );
     resultBanner.className = 'result-banner will-not-fit';
     resultBanner.textContent = canFitFolded 
@@ -4704,7 +4779,7 @@ function evaluateFitment() {
         : `✓ Boot Space: Fits tilted ~${Math.round(activeResult.angle)}° (seats in place)`;
     } else {
       chipStowed.className = 'strategy-chip colliding';
-      chipStowed.textContent = (!seatsFolded && (parseFloat(cargoLengthInput.value) || 0) <= selectedCar.floor_length_seats_folded)
+      chipStowed.textContent = (!seatsFolded && rawL <= selectedCar.floor_length_seats_folded)
         ? '✕ Boot Space: Needs seats folded flat'
         : '✕ Boot Space: Exceeds boot capacity';
     }
@@ -4792,7 +4867,7 @@ function evaluateFitment() {
     } else if (seatsFolded) {
       fleetPromptText.textContent = `Fits with seats folded. See which cars can carry this with all seats UP`;
     } else {
-      fleetPromptText.textContent = `Fits flat! Check how this item fits across all 26 cars`;
+      fleetPromptText.textContent = `Fits flat! Check how this item fits across all ${vehicles.length} cars`;
     }
   }
 }
@@ -4863,7 +4938,7 @@ function initThreeStudio() {
   // Zoomed out to comfortably frame the complete car & open boot on initial load
   camera.position.set(245, 160, 245);
 
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
@@ -4876,6 +4951,14 @@ function initThreeStudio() {
     controls.maxDistance = 800;
     controls.target.set(-160, 55, 0);
     controls.addEventListener('change', requestRender);
+    controls.addEventListener('start', () => {
+      isControlsInteracting = true;
+      requestRender();
+    });
+    controls.addEventListener('end', () => {
+      isControlsInteracting = false;
+      requestRender();
+    });
   } else {
     initFallbackControls(canvas);
   }
@@ -4975,7 +5058,7 @@ function initThreeStudio() {
     ro.observe(canvas.parentElement);
   }
 
-  animateThree();
+  requestRender();
 }
 
 function initFallbackControls(canvas) {
@@ -5027,11 +5110,12 @@ function updateCameraFromSpherical() {
 }
 
 function animateThree() {
-  requestAnimationFrame(animateThree);
+  animFrameId = null;
   if (document.hidden) return;
 
   let shouldRender = needsRender;
   needsRender = false;
+  let keepLooping = false;
 
   if (tailgatePivot) {
     const diff = targetTailgateAngle - currentTailgateAngle;
@@ -5045,6 +5129,7 @@ function animateThree() {
       }
       updateTailgateGasStruts();
       shouldRender = true;
+      keepLooping = true;
     }
   }
 
@@ -5058,6 +5143,8 @@ function animateThree() {
         btnSimulateIngress.classList.remove('playing');
         if (animBtnLabel) animBtnLabel.textContent = 'Watch Again';
       }
+    } else {
+      keepLooping = true;
     }
     updateCargoSimulationFrame(ingressSimProgress);
     shouldRender = true;
@@ -5065,10 +5152,19 @@ function animateThree() {
 
   if (controls && controls.update()) {
     shouldRender = true;
+    keepLooping = true;
+  }
+
+  if (isControlsInteracting || needsRender) {
+    keepLooping = true;
   }
 
   if (shouldRender && renderer && scene && camera) {
     renderer.render(scene, camera);
+  }
+
+  if (keepLooping && !animFrameId) {
+    animFrameId = requestAnimationFrame(animateThree);
   }
 }
 
@@ -5472,61 +5568,6 @@ function createSeat3D(width = 44, riserHeight = 22, isReclinedFlat = false) {
 }
 
 /**
- * Creates aerodynamic side wing mirror with indicator strip and reflective glass.
- */
-function createSideMirror3D(isLeft, bodyPaintMat, trimMat) {
-  const mirrorGroup = new THREE.Group();
-
-  // Aerodynamic mounting stalk
-  const stemGeo = createSmoothBoxGeo(4.8, 2.8, 6.8, 0.8, 1);
-  const stem = new THREE.Mesh(stemGeo, trimMat);
-  stem.position.set(0, 0, isLeft ? 3.4 : -3.4);
-  mirrorGroup.add(stem);
-
-  // Aerodynamic painted mirror housing (smooth filleted shell)
-  const housingGeo = createSmoothBoxGeo(11.4, 7.2, 5.8, 2.2, 2);
-  const housing = new THREE.Mesh(housingGeo, bodyPaintMat);
-  const hZ = isLeft ? 8.6 : -8.6;
-  housing.position.set(1.0, 1.4, hZ);
-  housing.rotation.y = isLeft ? -0.14 : 0.14;
-  mirrorGroup.add(housing);
-
-  // Matte obsidian aerodynamic lower cradle base
-  const cradleGeo = createSmoothBoxGeo(10.8, 2.4, 5.4, 1.0, 1);
-  const cradle = new THREE.Mesh(cradleGeo, trimMat);
-  cradle.position.set(housing.position.x - 0.2, housing.position.y - 2.6, hZ);
-  cradle.rotation.y = isLeft ? -0.14 : 0.14;
-  mirrorGroup.add(cradle);
-
-  // Reflective mirror glass face with chrome bezel
-  const mirrorGlassGeo = createSmoothBoxGeo(0.6, 6.2, 5.0, 0.4, 1);
-  const mirrorGlassMat = new THREE.MeshStandardMaterial({
-    color: 0xa0aec0,
-    metalness: 0.98,
-    roughness: 0.04
-  });
-  const mirrorFace = new THREE.Mesh(mirrorGlassGeo, mirrorGlassMat);
-  mirrorFace.position.set(housing.position.x + 5.2, housing.position.y, hZ);
-  mirrorFace.rotation.y = isLeft ? -0.14 : 0.14;
-  mirrorGroup.add(mirrorFace);
-
-  // Integrated LED turn repeater indicator blade (crisp crystalline/amber light guide)
-  const indicatorGeo = createSmoothBoxGeo(7.5, 1.1, 0.9, 0.4, 1);
-  const indicatorMat = new THREE.MeshStandardMaterial({
-    color: 0xfbbf24,
-    emissive: 0xf59e0b,
-    emissiveIntensity: 1.4,
-    roughness: 0.15
-  });
-  const indicator = new THREE.Mesh(indicatorGeo, indicatorMat);
-  indicator.position.set(housing.position.x - 1.8, housing.position.y, isLeft ? hZ + 2.9 : hZ - 2.9);
-  indicator.rotation.y = isLeft ? -0.14 : 0.14;
-  mirrorGroup.add(indicator);
-
-  return mirrorGroup;
-}
-
-/**
  * Creates modern dashboard cockpit, digital cluster binnacle, center infotainment,
  * center console tunnel, and sport 3-spoke steering wheel (visible through CAD cutaway).
  */
@@ -5745,13 +5786,13 @@ function createRoundedWheelArchTub(tubLen = 38, tubHeight = 12, depth = 16, isGh
     bevelSegments: 2
   });
 
-  const tubMat = new THREE.MeshStandardMaterial({
+  const tubMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
     color: 0x141f30, // Dark anthracite carpeted boot lining
     roughness: 0.88,
     metalness: 0.08,
     transparent: isGhost,
     opacity: isGhost ? 0.70 : 1.0
-  });
+  }), 1.0, 0.70);
 
   const tubMesh = new THREE.Mesh(tubGeo, tubMat);
   // Subtle carpet trim contour (soft darker tone, no bright glow through exterior flank)
@@ -5759,22 +5800,55 @@ function createRoundedWheelArchTub(tubLen = 38, tubHeight = 12, depth = 16, isGh
   return tubMesh;
 }
 
+function tagXRayMaterial(mat, solidOpacity, ghostOpacity, solidTransparent = false, ghostTransparent = true) {
+  if (!mat) return mat;
+  mat.userData = mat.userData || {};
+  mat.userData.xray = { solidOpacity, ghostOpacity, solidTransparent, ghostTransparent };
+  return mat;
+}
+
+function applyXRayMode(isGhost) {
+  if (!car3DGroup) return;
+  const seenMats = new Set();
+  car3DGroup.traverse(child => {
+    if (child.userData && child.userData.isCadEdge) {
+      child.visible = isGhost;
+    }
+    if (child.material) {
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      mats.forEach(mat => {
+        if (!mat || seenMats.has(mat)) return;
+        seenMats.add(mat);
+        const xr = mat.userData && mat.userData.xray;
+        if (xr) {
+          const nextTransparent = isGhost ? xr.ghostTransparent : xr.solidTransparent;
+          const nextOpacity = isGhost ? xr.ghostOpacity : xr.solidOpacity;
+          if (mat.transparent !== nextTransparent) {
+            mat.transparent = nextTransparent;
+            mat.needsUpdate = true;
+          }
+          mat.opacity = nextOpacity;
+        }
+      });
+    }
+  });
+  requestRender();
+}
+
 /**
  * Helper to add precision CAD edge highlight lines to a mesh.
- * In Solid Showroom Paint mode, this returns early so vehicles display clean,
- * smooth, authentic stamped sheet metal reflections without wireframe cages.
- * When in Cutaway / See Inside mode (xRayMode < 0.85), subtle contour lines
- * are rendered to outline the transparent ghost silhouette.
+ * Created once and toggled via visibility so switching See Inside mode is instant.
  */
 function addCadEdges(mesh, color = 0x3b82f6, thresholdAngle = 30) {
   if (!mesh || !mesh.geometry) return;
-  if (xRayMode >= 0.85) return; // Clean, smooth sheet metal in solid showroom paint mode; contour lines only in cutaway/x-ray mode
   const edges = new THREE.EdgesGeometry(mesh.geometry, thresholdAngle);
   const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({
     color: color,
     transparent: true,
     opacity: 0.14
   }));
+  line.userData.isCadEdge = true;
+  line.visible = xRayMode < 0.85;
   mesh.add(line);
 }
 
@@ -5835,6 +5909,27 @@ function getTireShadowTexture() {
 const glbModelCache = {};
 const glbLoadingPromises = {};
 let _lastStudioCallArgs = null;
+let _idleGlbPrefetchScheduled = false;
+
+function scheduleIdleGlbPrefetch(excludeBodyType) {
+  if (_idleGlbPrefetchScheduled) return;
+  _idleGlbPrefetchScheduled = true;
+  const remaining = ['hatchback', 'saloon', 'estate', 'suv'].filter(bt => bt !== excludeBodyType && !glbModelCache[bt]);
+  if (remaining.length === 0) return;
+
+  const scheduleNext = (idx) => {
+    if (idx >= remaining.length) return;
+    const run = () => {
+      ensureCarGlbLoaded(remaining[idx]).then(() => scheduleNext(idx + 1));
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run, { timeout: 4000 });
+    } else {
+      setTimeout(run, 2500);
+    }
+  };
+  scheduleNext(0);
+}
 
 function ensureCarGlbLoaded(bodyType) {
   if (glbModelCache[bodyType]) return Promise.resolve(glbModelCache[bodyType]);
@@ -5844,7 +5939,7 @@ function ensureCarGlbLoaded(bodyType) {
   const loader = new THREE.GLTFLoader();
   glbLoadingPromises[bodyType] = new Promise((resolve) => {
     loader.load(
-      `models/${bodyType}.glb?v=2`,
+      `${BASE_PATH}models/${bodyType}.glb?v=${MODEL_VERSION}`,
       (gltf) => {
         const refDims = (
           (gltf.parser && gltf.parser.json && gltf.parser.json.asset && gltf.parser.json.asset.extras && gltf.parser.json.asset.extras.refDims) ||
@@ -5856,20 +5951,17 @@ function ensureCarGlbLoaded(bodyType) {
           lastBuiltCarKey = '';
           update3DStudio(_lastStudioCallArgs.car, _lastStudioCallArgs.seatsFolded, _lastStudioCallArgs.fitResult);
         }
+        scheduleIdleGlbPrefetch(bodyType);
         resolve(glbModelCache[bodyType]);
       },
       undefined,
       (err) => {
-        console.warn(`Failed to load models/${bodyType}.glb:`, err);
+        console.warn(`Failed to load ${BASE_PATH}models/${bodyType}.glb:`, err);
         resolve(null);
       }
     );
   });
   return glbLoadingPromises[bodyType];
-}
-
-function preloadAllCarGlbs() {
-  ['hatchback', 'saloon', 'estate', 'suv'].forEach((bt) => ensureCarGlbLoaded(bt));
 }
 
 function pwLinearMap(val, srcArr, dstArr) {
@@ -5998,7 +6090,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
   if (btnSimulateIngress) btnSimulateIngress.classList.remove('playing');
   if (animBtnLabel) animBtnLabel.textContent = 'Watch It Load';
 
-  // Remove and dispose old dynamic cargo meshes
+  // Remove and dispose old dynamic cargo & aperture overlay meshes
   if (cargoSimulationBaseGroup) {
     scene.remove(cargoSimulationBaseGroup);
     disposeHierarchy(cargoSimulationBaseGroup);
@@ -6009,15 +6101,20 @@ function update3DStudio(car, seatsFolded, fitResult) {
     disposeHierarchy(cargo3DMesh);
     cargo3DMesh = null;
   }
+  if (apertureOverlayGroup) {
+    scene.remove(apertureOverlayGroup);
+    disposeHierarchy(apertureOverlayGroup);
+    apertureOverlayGroup = null;
+  }
 
   _lastStudioCallArgs = { car, seatsFolded, fitResult };
-  preloadAllCarGlbs();
+  ensureCarGlbLoaded(car.body_type);
   const hasGlbLoaded = Boolean(glbModelCache[car.body_type]);
 
   const isApertureColliding = Boolean(fitResult && fitResult.ingress && !fitResult.ingress.canEnter);
   const isIngressMode = activeAngleMode === 'ingress';
   const isPassReclined = Boolean(fitResult && fitResult.mode === 'passenger');
-  const carCacheKey = `${car.id}__f:${seatsFolded}__x:${xRayMode}__p:${isPassReclined}__col:${isApertureColliding}__ing:${isIngressMode}__glb:${hasGlbLoaded}`;
+  const carCacheKey = `${car.id}__f:${seatsFolded}__p:${isPassReclined}__glb:${hasGlbLoaded}`;
   const rebuildCar = !car3DGroup || carCacheKey !== lastBuiltCarKey;
 
   if (rebuildCar) {
@@ -6197,7 +6294,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
     // Materials: CAD Cutaway vs Showroom Paint
     const isGhost = xRayMode < 0.85;
 
-    const bodyPaintMat = new THREE.MeshPhysicalMaterial({
+    const bodyPaintMat = tagXRayMaterial(new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(currentCarPaintColor), // Dynamic 3D showroom paint
       metalness: 0.58,
       roughness: 0.16,
@@ -6207,8 +6304,8 @@ function update3DStudio(car, seatsFolded, fitResult) {
       opacity: isGhost ? 0.60 : 1.0,
       depthWrite: true,
       side: THREE.DoubleSide
-    });
-    bodyPaintMat.userData = { isBodyPaint: true };
+    }), 1.0, 0.60);
+    bodyPaintMat.userData.isBodyPaint = true;
 
     const claddingMat = new THREE.MeshStandardMaterial({
       color: 0x090e17, // Matte charcoal protective SUV cladding
@@ -6216,15 +6313,15 @@ function update3DStudio(car, seatsFolded, fitResult) {
       metalness: 0.08
     });
 
-    const pillarMat = new THREE.MeshStandardMaterial({
+    const pillarMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
       color: 0x060910, // Piano black pillars
       roughness: 0.15,
       metalness: 0.7,
       transparent: isGhost,
       opacity: isGhost ? 0.85 : 1.0
-    });
+    }), 1.0, 0.85);
 
-    const glassMat = new THREE.MeshPhysicalMaterial({
+    const glassMat = tagXRayMaterial(new THREE.MeshPhysicalMaterial({
       color: 0x071526, // Tinted automotive privacy glass
       roughness: 0.04,
       metalness: 0.22,
@@ -6233,7 +6330,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       transparent: true,
       opacity: isGhost ? 0.28 : 0.62,
       depthWrite: false
-    });
+    }), 0.62, 0.28, true, true);
 
     const chromeMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -6246,13 +6343,13 @@ function update3DStudio(car, seatsFolded, fitResult) {
       roughness: 0.8
     });
 
-    const doorSeamMat = new THREE.MeshStandardMaterial({
+    const doorSeamMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
       color: 0x070c16, // Deep obsidian shadow seam / panel gap
       roughness: 0.95,
       metalness: 0.15,
       transparent: isGhost,
       opacity: isGhost ? 0.70 : 1.0
-    });
+    }), 1.0, 0.70);
 
     const headlampMat = new THREE.MeshStandardMaterial({
       color: 0xf8fafc,
@@ -6318,7 +6415,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       roughness: 0.40
     });
 
-    const taillampMat = new THREE.MeshStandardMaterial({
+    const taillampMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
       color: 0xdc2626, // Vibrant automotive ruby red
       emissive: 0x991b1b, // Glowing ruby LED signature
       emissiveIntensity: 0.85,
@@ -6326,17 +6423,17 @@ function update3DStudio(car, seatsFolded, fitResult) {
       metalness: 0.20,
       transparent: isGhost,
       opacity: isGhost ? 0.85 : 1.0
-    });
+    }), 1.0, 0.85);
 
-    const taillampBezelMat = new THREE.MeshStandardMaterial({
+    const taillampBezelMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
       color: 0x0f172a, // Gloss dark obsidian / smoked housing
       roughness: 0.25,
       metalness: 0.60,
       transparent: isGhost,
       opacity: isGhost ? 0.85 : 1.0
-    });
+    }), 1.0, 0.85);
 
-    const taillampLensMat = new THREE.MeshPhysicalMaterial({
+    const taillampLensMat = tagXRayMaterial(new THREE.MeshPhysicalMaterial({
       color: 0x991b1b, // High-gloss crystalline ruby lens
       roughness: 0.08,
       metalness: 0.15,
@@ -6344,7 +6441,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       transparent: true,
       opacity: isGhost ? 0.55 : 0.85,
       depthWrite: false
-    });
+    }), 0.85, 0.55, true, true);
 
     const taillampClearMat = new THREE.MeshStandardMaterial({
       color: 0xf1f5f9, // Crisp silver-white crystalline reverse / indicator light
@@ -6416,7 +6513,8 @@ function update3DStudio(car, seatsFolded, fitResult) {
     const headlampCenterZ = (grilleW / 2) + (headlampW / 2) + 1.0;
 
     // G. BRAND-SPECIFIC UPPER GRILLE ARCHITECTURE
-    if (car.id.includes('ford')) {
+    const brandStyle = (car.brand_style || car.id || '').toLowerCase();
+    if (brandStyle === 'ford' || brandStyle.includes('ford')) {
       // Ford Focus (Mk4): Iconic trapezoidal hexagonal grille with chrome rim and Ford blue oval
       const frameTop = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.2, grilleW), chromeMat);
       frameTop.position.set(grilleX - 0.5, grilleY + (grilleH / 2) - 0.6, 0);
@@ -6471,7 +6569,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       fordBar.position.set(grilleX - 1.0, grilleY + (grilleH * 0.12), 0);
       car3DGroup.add(fordBar);
 
-    } else if (car.id.includes('tesla')) {
+    } else if (brandStyle === 'tesla' || brandStyle.includes('tesla')) {
       // Tesla Model 3 Highland & Model Y: Ultra-aerodynamic shark nose with razor-thin LED matrix headlights
       const aeroCapGeo = createSmoothBoxGeo(2.2, grilleH, grilleW, 0.4, 1);
       const aeroCap = new THREE.Mesh(aeroCapGeo, bodyPaintMat);
@@ -6490,7 +6588,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       tBadge.position.set(grilleX - 0.8, grilleY + 1.2, 0);
       car3DGroup.add(tBadge);
 
-    } else if (car.id.includes('bmw')) {
+    } else if (brandStyle === 'bmw' || brandStyle.includes('bmw')) {
       // BMW 3 Series (G20 LCI), Touring (G21) & i4: Modern One-Piece Double Kidney Grille with Cerium Satin Frame & Active Louvres
       [-1, 1].forEach(side => {
         const kCenterZ = side * 8.6;
@@ -6520,7 +6618,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       bBadge.position.set(grilleX + 0.6, grilleY + (grilleH / 2) + 1.2, 0);
       car3DGroup.add(bBadge);
 
-    } else if (car.id.includes('audi')) {
+    } else if (brandStyle === 'audi' || brandStyle.includes('audi')) {
       // Audi A4 (B9.5): Flatter, wider Singleframe Hexagonal Honeycomb Grille with Titanium Surround
       const singleframeGeo = createSmoothBoxGeo(1.8, grilleH + 2.0, grilleW - 6, 0.6, 1);
       const singleframe = new THREE.Mesh(singleframeGeo, chromeMat);
@@ -6539,7 +6637,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
         car3DGroup.add(ring);
       });
 
-    } else if (car.id.includes('skoda') || car.id.includes('octavia')) {
+    } else if (brandStyle === 'skoda' || brandStyle.includes('skoda') || brandStyle.includes('octavia')) {
       // Škoda Octavia (Mk4): Modern butterfly grille with vertical black slats & illuminated crystalline accents
       const skodaFrame = createSmoothBoxGeo(1.8, grilleH, grilleW, 0.5, 1);
       const skodaFrameMesh = new THREE.Mesh(skodaFrame, chromeMat);
@@ -6556,7 +6654,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       skBadge.position.set(grilleX - 0.8, grilleY + (grilleH / 2) + 1.2, 0);
       car3DGroup.add(skBadge);
 
-    } else if (car.id.includes('nissan') || car.id.includes('qashqai')) {
+    } else if (brandStyle === 'nissan' || brandStyle.includes('nissan') || brandStyle.includes('qashqai')) {
       // Nissan Qashqai (Mk3): Modern Bold V-Motion Grille Surround with Piano Black Honeycomb
       const nissanMesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, grilleH, grilleW), grilleMeshMat);
       nissanMesh.position.set(grilleX + 0.1, grilleY, 0);
@@ -6574,7 +6672,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       nBadge.position.set(grilleX - 0.8, grilleY, 0);
       car3DGroup.add(nBadge);
 
-    } else if (car.id.includes('vauxhall') || car.id.includes('corsa') || car.id.includes('astra')) {
+    } else if (brandStyle === 'vauxhall' || brandStyle.includes('vauxhall') || brandStyle.includes('corsa') || brandStyle.includes('astra')) {
       // Modern Vauxhall Vizor (Astra L / Corsa F): Signature high-gloss obsidian glass aerodynamic face
       const vizorFrame = createSmoothBoxGeo(1.8, grilleH, grilleW, 0.4, 1);
       const vizorFrameMesh = new THREE.Mesh(vizorFrame, chromeMat);
@@ -6598,7 +6696,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       vBadge.position.set(grilleX - 0.8, grilleY + 0.2, 0);
       car3DGroup.add(vBadge);
 
-    } else if (car.id.includes('honda') || car.id.includes('civic')) {
+    } else if (brandStyle === 'honda' || brandStyle.includes('honda') || brandStyle.includes('civic')) {
       // Honda Civic (Mk11, 2022+): Modern horizontal honeycomb upper grille with gloss black brow & chrome H
       const hFrame = createSmoothBoxGeo(1.8, grilleH, grilleW, 0.4, 1);
       const hFrameMesh = new THREE.Mesh(hFrame, pillarMat);
@@ -6614,7 +6712,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       hBadge.position.set(grilleX - 0.7, grilleY + 0.3, 0);
       car3DGroup.add(hBadge);
 
-    } else if (car.id.includes('volvo')) {
+    } else if (brandStyle === 'volvo' || brandStyle.includes('volvo')) {
       // Volvo XC40: Concave Satin Silver Grille Surround with Iconic Diagonal Slash Bar & Iron Mark
       const volvoFrame = new THREE.Mesh(new THREE.BoxGeometry(1.8, grilleH, grilleW), chromeMat);
       volvoFrame.position.set(grilleX - 0.2, grilleY, 0);
@@ -6643,7 +6741,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       ironMark.position.set(grilleX - 0.8, grilleY, 0);
       car3DGroup.add(ironMark);
 
-    } else if (car.id.includes('kia')) {
+    } else if (brandStyle === 'kia' || brandStyle.includes('kia')) {
       // Kia Sportage (Mk5): Bold 'Digital Tiger Face' with Gloss Black Honeycomb & Wing Accents
       const tigerMesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, grilleH, grilleW), grilleMeshMat);
       tigerMesh.position.set(grilleX + 0.1, grilleY, 0);
@@ -6661,8 +6759,8 @@ function update3DStudio(car, seatsFolded, fitResult) {
       kiaBadge.position.set(grilleX - 0.8, grilleY + (grilleH / 2) + 1.6, 0);
       car3DGroup.add(kiaBadge);
 
-    } else if (car.id.includes('hyundai') || car.id.includes('tucson') || car.id.includes('ioniq')) {
-      if (car.id.includes('ioniq')) {
+    } else if (brandStyle === 'hyundai-ioniq' || brandStyle === 'hyundai' || brandStyle.includes('hyundai') || brandStyle.includes('tucson') || brandStyle.includes('ioniq')) {
+      if (brandStyle === 'hyundai-ioniq' || brandStyle.includes('ioniq')) {
         // Hyundai Ioniq 5: Parametric Pixel V-Shape Front LED Horizon Bar & Gloss Obsidian Visor
         const ioniqBandGeo = createSmoothBoxGeo(1.8, grilleH * 0.75, grilleW, 0.4, 1);
         const ioniqBand = new THREE.Mesh(ioniqBandGeo, pillarMat);
@@ -6702,7 +6800,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
         car3DGroup.add(hyOval);
       }
 
-    } else if (car.id.includes('mercedes')) {
+    } else if (brandStyle === 'mercedes' || brandStyle.includes('mercedes')) {
       // Mercedes-Benz C-Class Estate: Star-Pattern Radiator Grille with Central Chrome Louvre & Star
       const mbFrame = new THREE.Mesh(new THREE.BoxGeometry(1.8, grilleH, grilleW), chromeMat);
       mbFrame.position.set(grilleX - 0.2, grilleY, 0);
@@ -6731,7 +6829,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
         car3DGroup.add(blade);
       });
 
-    } else if (car.id.includes('toyota')) {
+    } else if (brandStyle === 'toyota' || brandStyle.includes('toyota')) {
       // Toyota Yaris (Mk4): Aggressive Trapezoidal Front Grille with Centered Triple-Oval Badge
       const tyFrame = new THREE.Mesh(new THREE.BoxGeometry(1.8, grilleH, grilleW), trimMat);
       tyFrame.position.set(grilleX - 0.2, grilleY, 0);
@@ -6748,7 +6846,7 @@ function update3DStudio(car, seatsFolded, fitResult) {
       tyBadgeOuter.position.set(grilleX - 0.8, grilleY + (grilleH / 2) + 0.8, 0);
       car3DGroup.add(tyBadgeOuter);
 
-    } else if (car.id.includes('mini')) {
+    } else if (brandStyle === 'mini' || brandStyle.includes('mini')) {
       // Mini Cooper: Iconic Hexagonal Chrome Frame with Horizontal Radiator Slats & Winged Badge
       const miniFrame = new THREE.Mesh(new THREE.BoxGeometry(1.8, grilleH, grilleW), chromeMat);
       miniFrame.position.set(grilleX - 0.2, grilleY, 0);
@@ -7114,7 +7212,9 @@ function update3DStudio(car, seatsFolded, fitResult) {
     };
 
     // Contemporary Integrated Trapezoidal Chrome Exhaust Bezels (Flush with lower rear diffuser sweep)
-    const isElectric = car.id.includes('tesla') || car.id.includes('id3') || car.id.includes('ioniq') || car.id.includes('i4');
+    const isElectric = brandStyle === 'tesla' || brandStyle === 'hyundai-ioniq' ||
+      (car.aliases && car.aliases.some(a => /^(ev|electric)$/i.test(a))) ||
+      car.id.includes('tesla') || car.id.includes('id3') || car.id.includes('ioniq') || car.id.includes('i4');
     if (!isElectric) {
       [-1, 1].forEach(side => {
         const exZ = side * 28;
@@ -7134,67 +7234,16 @@ function update3DStudio(car, seatsFolded, fitResult) {
       });
     }
 
-    // 11. APERTURE CAD BOUNDARY GATE (Intelligent Ingress Indicator)
-    // Shows the loading clearance portal when actively inspecting entrance or when colliding!
-    const isApertureColliding = fitResult && fitResult.ingress && !fitResult.ingress.canEnter;
-    const isIngressMode = activeAngleMode === 'ingress';
-
-    const apSpanX = Math.abs(rearSillX - roofRearX);
-    const apSpanY = Math.max(1, roofTopY - (sillY + 2.0));
-    const apTilt = isSaloon ? 0 : Math.atan2(apSpanX, apSpanY);
-
-    const apCenterDist = apHeight / 2;
-    const apCenterX = rearSillX - apCenterDist * Math.sin(apTilt);
-    const apCenterY = (sillY + 2.0) + apCenterDist * Math.cos(apTilt);
-
-    // Display the aperture frame only when colliding or in Boot View:
-    // This completely eliminates the awkward 'huge bezels' wireframe box when an item fits easily!
-    if (isApertureColliding || isIngressMode) {
-      const apFrameMat = new THREE.LineBasicMaterial({
-        color: isApertureColliding ? 0xef4444 : 0x38bdf8,
-        linewidth: 2.5
-      });
-      
-      // 4-Point raked perimeter line flush at entrance
-      const apPoints = [
-        new THREE.Vector3(0, -apHeight / 2, -apWidth / 2),
-        new THREE.Vector3(0, -apHeight / 2, apWidth / 2),
-        new THREE.Vector3(0, apHeight / 2, apWidth / 2),
-        new THREE.Vector3(0, apHeight / 2, -apWidth / 2)
-      ];
-      const apGeo = new THREE.BufferGeometry().setFromPoints(apPoints);
-      const apLine = new THREE.LineLoop(apGeo, apFrameMat);
-      apLine.position.set(apCenterX, apCenterY, 0);
-      apLine.rotation.z = apTilt;
-      car3DGroup.add(apLine);
-
-      if (isApertureColliding) {
-        // Semi-transparent red laser collision barrier
-        const barrierGeo = new THREE.PlaneGeometry(apWidth, apHeight);
-        const barrierMat = new THREE.MeshBasicMaterial({
-          color: 0xef4444,
-          transparent: true,
-          opacity: 0.22,
-          side: THREE.DoubleSide
-        });
-        const barrierMesh = new THREE.Mesh(barrierGeo, barrierMat);
-        barrierMesh.position.set(apCenterX, apCenterY, 0);
-        barrierMesh.rotation.y = Math.PI / 2;
-        barrierMesh.rotation.x = apTilt;
-        car3DGroup.add(barrierMesh);
-      }
-    }
-
     // 12. INTERIOR CARGO BAY, COCKPIT & SEATING ARCHITECTURE
     // Cargo Floor Carpet (Smooth plush anthracite automotive lining)
     const bootFloorGeo = new THREE.BoxGeometry(fixedBootLen, 2.5, archW);
-    const bootFloorMat = new THREE.MeshStandardMaterial({
+    const bootFloorMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
       color: 0x141f30,
       roughness: 0.88,
       metalness: 0.08,
       transparent: isGhost,
       opacity: isGhost ? 0.70 : 1.0
-    });
+    }), 1.0, 0.70);
     const bootFloorMesh = new THREE.Mesh(bootFloorGeo, bootFloorMat);
     bootFloorMesh.position.set(rearSillX - (fixedBootLen / 2), sillY + 1.25, 0);
     car3DGroup.add(bootFloorMesh);
@@ -7223,12 +7272,12 @@ function update3DStudio(car, seatsFolded, fitResult) {
     car3DGroup.add(rightTub);
 
     // Interior Boot Trim Carpet Side Liners & Floor Trays (Seamlessly seals cargo compartment)
-    const sideLinerMat = new THREE.MeshStandardMaterial({
+    const sideLinerMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
       color: 0x121b2b,
       roughness: 0.90,
       transparent: isGhost,
       opacity: isGhost ? 0.65 : 1.0
-    });
+    }), 1.0, 0.65);
 
     [-1, 1].forEach(side => {
       const wallInnerAbsZ = innerArchZ + tubThickness;
@@ -7317,25 +7366,25 @@ function update3DStudio(car, seatsFolded, fitResult) {
         shelfGroup.rotation.z = 0;
 
         const cassetteGeo = createSmoothBoxGeo(6.5, 4.2, shelfWidth + 2.0, 1.2, 2);
-        const cassetteMat = new THREE.MeshStandardMaterial({
+        const cassetteMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
           color: 0x1e293b,
           roughness: 0.35,
           metalness: 0.75,
           transparent: isGhost,
           opacity: isGhost ? 0.60 : 1.0
-        });
+        }), 1.0, 0.60);
         const cassette = new THREE.Mesh(cassetteGeo, cassetteMat);
         cassette.position.set(3.2, 0, 0);
         shelfGroup.add(cassette);
 
         // Extended durable vinyl / canvas load blind
         const blindGeo = new THREE.BoxGeometry(shelfLen - 6.5, 0.8, shelfWidth);
-        const blindMat = new THREE.MeshStandardMaterial({
+        const blindMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
           color: 0x1e293b,
           roughness: 0.82,
           transparent: isGhost,
           opacity: isGhost ? 0.60 : 1.0
-        });
+        }), 1.0, 0.60);
         const blind = new THREE.Mesh(blindGeo, blindMat);
         blind.position.set(3.2 + (shelfLen - 6.5) / 2, 0.3, 0);
         shelfGroup.add(blind);
@@ -7358,13 +7407,13 @@ function update3DStudio(car, seatsFolded, fitResult) {
         shelfGroup.rotation.z = shelfTilt;
 
         const shelfGeo = createSmoothBoxGeo(shelfLen, 2.2, shelfWidth, 1.2, 2);
-        const shelfMat = new THREE.MeshStandardMaterial({
+        const shelfMat = tagXRayMaterial(new THREE.MeshStandardMaterial({
           color: 0x243247, // Anthracite molded carpet with visible contrast
           roughness: 0.88,
           metalness: 0.08,
           transparent: isGhost,
           opacity: isGhost ? 0.65 : 1.0
-        });
+        }), 1.0, 0.65);
         const shelfMesh = new THREE.Mesh(shelfGeo, shelfMat);
         shelfMesh.position.set(shelfLen / 2, 0, 0);
         shelfGroup.add(shelfMesh);
@@ -7747,6 +7796,52 @@ function update3DStudio(car, seatsFolded, fitResult) {
     });
 
     scene.add(car3DGroup);
+  }
+
+  // 11. APERTURE CAD BOUNDARY GATE (Independent overlay — never triggers car rebuild)
+  if (isApertureColliding || isIngressMode) {
+    apertureOverlayGroup = new THREE.Group();
+    const apSpanX = Math.abs(rearSillX - roofRearX);
+    const apSpanY = Math.max(1, roofTopY - (sillY + 2.0));
+    const apTilt = isSaloon ? 0 : Math.atan2(apSpanX, apSpanY);
+
+    const apCenterDist = apHeight / 2;
+    const apCenterX = rearSillX - apCenterDist * Math.sin(apTilt);
+    const apCenterY = (sillY + 2.0) + apCenterDist * Math.cos(apTilt);
+
+    const apFrameMat = new THREE.LineBasicMaterial({
+      color: isApertureColliding ? 0xef4444 : 0x38bdf8,
+      linewidth: 2.5
+    });
+
+    const apPoints = [
+      new THREE.Vector3(0, -apHeight / 2, -apWidth / 2),
+      new THREE.Vector3(0, -apHeight / 2, apWidth / 2),
+      new THREE.Vector3(0, apHeight / 2, apWidth / 2),
+      new THREE.Vector3(0, apHeight / 2, -apWidth / 2)
+    ];
+    const apGeo = new THREE.BufferGeometry().setFromPoints(apPoints);
+    const apLine = new THREE.LineLoop(apGeo, apFrameMat);
+    apLine.position.set(apCenterX, apCenterY, 0);
+    apLine.rotation.z = apTilt;
+    apertureOverlayGroup.add(apLine);
+
+    if (isApertureColliding) {
+      const barrierGeo = new THREE.PlaneGeometry(apWidth, apHeight);
+      const barrierMat = new THREE.MeshBasicMaterial({
+        color: 0xef4444,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide
+      });
+      const barrierMesh = new THREE.Mesh(barrierGeo, barrierMat);
+      barrierMesh.position.set(apCenterX, apCenterY, 0);
+      barrierMesh.rotation.y = Math.PI / 2;
+      barrierMesh.rotation.x = apTilt;
+      apertureOverlayGroup.add(barrierMesh);
+    }
+
+    scene.add(apertureOverlayGroup);
   }
 
   // 12. PHYSICAL CARGO BOX (High-contrast 1:1 CAD scale, multi-angle positioning)

@@ -1,193 +1,188 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Homepage & Core Application -->
   <url>
     <loc>https://www.willitfitintheboot.co.uk/</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-
-  <!-- Popular Vehicle Model Fitment Calculators (All 26 Production & Classic Models) -->
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=ford-puma</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/audi-a4-saloon/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=ford-fiesta-mk7</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/bmw-3-series-saloon/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=ford-focus-mk2</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/bmw-3-series-touring/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=vw-golf-mk8</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/bmw-i4/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=vw-golf-mk5</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/ford-fiesta-mk8/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=honda-civic-mk8</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/ford-focus-estate/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=vauxhall-astra-h</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/ford-focus-mk4/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=vauxhall-corsa-f</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/ford-puma/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=kia-sportage-mk5</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/honda-civic-mk11/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=nissan-qashqai-mk3</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/hyundai-ioniq-5/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=nissan-qashqai-mk1</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/hyundai-tucson-mk4/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=hyundai-tucson-mk4</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/kia-sportage-mk5/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=volvo-xc40</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/mercedes-c-class-estate/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=vw-tiguan-mk3</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/mini-cooper-5-door/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=tesla-model-y</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/nissan-qashqai-mk3/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=toyota-yaris-mk4</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/skoda-octavia-estate/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=mini-cooper-5-door</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/skoda-octavia-hatch/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=ford-focus-estate</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/tesla-model-3/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=skoda-octavia-estate</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/tesla-model-y/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=skoda-octavia-estate-mk2</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/toyota-yaris-mk4/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=bmw-3-series-touring</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/vauxhall-astra-l/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=mercedes-c-class-estate</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/vauxhall-corsa-f/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=bmw-3-series-saloon</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/vw-golf-mk8/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=bmw-3-series-saloon-e90</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/vw-id3/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=audi-a4-saloon</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/vw-tiguan-mk3/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.willitfitintheboot.co.uk/?car=tesla-model-3</loc>
-    <lastmod>2026-09-28</lastmod>
+    <loc>https://www.willitfitintheboot.co.uk/cars/volvo-xc40/</loc>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-
-  <!-- Popular Cargo Item Fitment Checks -->
   <url>
     <loc>https://www.willitfitintheboot.co.uk/?item=65-tv-box</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.willitfitintheboot.co.uk/?item=55-tv-box</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.willitfitintheboot.co.uk/?item=washing-machine</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.willitfitintheboot.co.uk/?item=ikea-bookcase</loc>
-    <lastmod>2026-09-28</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

@@ -1,5 +1,6 @@
 # Temporary scratch files and test automation
 scratch/
+node_modules/
 *.log
 .DS_Store
 Thumbs.db

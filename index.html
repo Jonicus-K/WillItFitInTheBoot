@@ -111,13 +111,15 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=33">
+  <meta name="wib-data-version" content="cd519a3b">
+  <meta name="wib-model-version" content="906ff7d7">
+  <link rel="stylesheet" href="style.min.css?v=e867239a">
   <!-- Three.js & OrbitControls via a single CDN origin. `defer` keeps execution order
-       (three -> OrbitControls -> app.js) without blocking first paint. -->
+       (three -> OrbitControls -> app.min.js) without blocking first paint. -->
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" crossorigin="anonymous"></script>
-  <script defer src="app.js?v=98"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E" crossorigin="anonymous"></script>
+  <script defer src="app.min.js?v=0d85f5d8"></script>
 </head>
 <body>
   <div class="app-container">
@@ -295,11 +297,12 @@
               </button>
             </div>
 
-            <!-- Fast Car Search & Instant Filter -->
+            <!-- Fast Car Search Combobox & Instant Filter -->
             <div class="car-search-wrap">
               <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" id="car-search-input" placeholder="Search car (e.g. Golf, Tesla, Puma)..." aria-label="Search car models" autocomplete="off" spellcheck="false">
+              <input type="text" id="car-search-input" placeholder="Search car (e.g. Golf, Tesla, Puma)..." aria-label="Search car models" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="car-search-results" autocomplete="off" spellcheck="false">
               <button type="button" id="btn-clear-car-search" class="clear-search-btn" title="Clear search" aria-label="Clear search" style="display:none;">✕</button>
+              <div id="car-search-results" class="car-search-results" role="listbox" aria-label="Matching cars" hidden></div>
             </div>
 
             <div class="select-wrap">
@@ -564,8 +567,9 @@
                 </tr>
               </thead>
               <tbody>
+<!-- GENERATED:CARS_TABLE_START -->
                 <tr>
-                  <td><strong>Audi A4 Saloon (B9)</strong></td>
+                  <td><a href="cars/audi-a4-saloon/"><strong>Audi A4 Saloon (B9, 2019+)</strong></a></td>
                   <td><span class="type-pill">Saloon</span></td>
                   <td>168 cm</td>
                   <td>98 cm</td>
@@ -574,16 +578,7 @@
                   <td>92 × 49 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>BMW i4 Gran Coupé (2021+)</strong></td>
-                  <td><span class="type-pill">Saloon</span></td>
-                  <td>175 cm</td>
-                  <td>104 cm</td>
-                  <td>96 cm</td>
-                  <td>52 cm</td>
-                  <td>92 × 50 cm</td>
-                </tr>
-                <tr>
-                  <td><strong>BMW 3 Series Saloon (G20)</strong></td>
+                  <td><a href="cars/bmw-3-series-saloon/"><strong>BMW 3 Series Saloon (G20, 2019+)</strong></a></td>
                   <td><span class="type-pill">Saloon</span></td>
                   <td>170 cm</td>
                   <td>100 cm</td>
@@ -592,7 +587,7 @@
                   <td>90 × 48 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>BMW 3 Series Touring (G21)</strong></td>
+                  <td><a href="cars/bmw-3-series-touring/"><strong>BMW 3 Series Touring (G21, 2019+)</strong></a></td>
                   <td><span class="type-pill">Estate</span></td>
                   <td>174 cm</td>
                   <td>103 cm</td>
@@ -601,7 +596,16 @@
                   <td>104 × 72 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Ford Fiesta (Mk8, 2017–2023)</strong></td>
+                  <td><a href="cars/bmw-i4/"><strong>BMW i4 Gran Coupé (2021+)</strong></a></td>
+                  <td><span class="type-pill">Saloon</span></td>
+                  <td>175 cm</td>
+                  <td>104 cm</td>
+                  <td>96 cm</td>
+                  <td>52 cm</td>
+                  <td>92 × 50 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="cars/ford-fiesta-mk8/"><strong>Ford Fiesta (Mk8, 2017–2023)</strong></a></td>
                   <td><span class="type-pill">Hatchback</span></td>
                   <td>125 cm</td>
                   <td>72 cm</td>
@@ -610,16 +614,7 @@
                   <td>98 × 62 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Ford Focus Hatchback (Mk4, 2018+)</strong></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>154 cm</td>
-                  <td>84 cm</td>
-                  <td>104 cm</td>
-                  <td>72 cm</td>
-                  <td>102 × 69 cm</td>
-                </tr>
-                <tr>
-                  <td><strong>Ford Focus Estate (Mk4)</strong></td>
+                  <td><a href="cars/ford-focus-estate/"><strong>Ford Focus Estate (Mk4, 2018+)</strong></a></td>
                   <td><span class="type-pill">Estate</span></td>
                   <td>175 cm</td>
                   <td>104 cm</td>
@@ -628,7 +623,16 @@
                   <td>108 × 75 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Ford Puma</strong></td>
+                  <td><a href="cars/ford-focus-mk4/"><strong>Ford Focus Hatchback (Mk4, 2018+)</strong></a></td>
+                  <td><span class="type-pill">Hatchback</span></td>
+                  <td>154 cm</td>
+                  <td>84 cm</td>
+                  <td>104 cm</td>
+                  <td>72 cm</td>
+                  <td>102 × 69 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="cars/ford-puma/"><strong>Ford Puma (2020+)</strong></a></td>
                   <td><span class="type-pill">SUV</span></td>
                   <td>148 cm</td>
                   <td>81 cm</td>
@@ -637,7 +641,7 @@
                   <td>100 × 71 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Honda Civic (Mk11, 2022+)</strong></td>
+                  <td><a href="cars/honda-civic-mk11/"><strong>Honda Civic (Mk11, 2022+)</strong></a></td>
                   <td><span class="type-pill">Hatchback</span></td>
                   <td>165 cm</td>
                   <td>90 cm</td>
@@ -646,43 +650,7 @@
                   <td>104 × 66 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Hyundai Tucson (Mk4)</strong></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>166 cm</td>
-                  <td>90 cm</td>
-                  <td>104 cm</td>
-                  <td>80 cm</td>
-                  <td>109 × 76 cm</td>
-                </tr>
-                <tr>
-                  <td><strong>Kia Sportage (Mk5)</strong></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>168 cm</td>
-                  <td>92 cm</td>
-                  <td>105 cm</td>
-                  <td>81 cm</td>
-                  <td>110 × 77 cm</td>
-                </tr>
-                <tr>
-                  <td><strong>Mercedes-Benz C-Class Estate (S206)</strong></td>
-                  <td><span class="type-pill">Estate</span></td>
-                  <td>176 cm</td>
-                  <td>105 cm</td>
-                  <td>105 cm</td>
-                  <td>76 cm</td>
-                  <td>106 × 73 cm</td>
-                </tr>
-                <tr>
-                  <td><strong>Mini Cooper 5-Door (F55)</strong></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>128 cm</td>
-                  <td>67 cm</td>
-                  <td>92 cm</td>
-                  <td>66 cm</td>
-                  <td>91 × 60 cm</td>
-                </tr>
-                <tr>
-                  <td><strong>Hyundai Ioniq 5 (2021+)</strong></td>
+                  <td><a href="cars/hyundai-ioniq-5/"><strong>Hyundai Ioniq 5 (2021+)</strong></a></td>
                   <td><span class="type-pill">SUV</span></td>
                   <td>168 cm</td>
                   <td>94 cm</td>
@@ -691,7 +659,43 @@
                   <td>106 × 70 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Nissan Qashqai (Mk3)</strong></td>
+                  <td><a href="cars/hyundai-tucson-mk4/"><strong>Hyundai Tucson (Mk4, 2020+)</strong></a></td>
+                  <td><span class="type-pill">SUV</span></td>
+                  <td>166 cm</td>
+                  <td>90 cm</td>
+                  <td>104 cm</td>
+                  <td>80 cm</td>
+                  <td>109 × 76 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="cars/kia-sportage-mk5/"><strong>Kia Sportage (Mk5, 2021+)</strong></a></td>
+                  <td><span class="type-pill">SUV</span></td>
+                  <td>168 cm</td>
+                  <td>92 cm</td>
+                  <td>105 cm</td>
+                  <td>81 cm</td>
+                  <td>110 × 77 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="cars/mercedes-c-class-estate/"><strong>Mercedes-Benz C-Class Estate (S206, 2021+)</strong></a></td>
+                  <td><span class="type-pill">Estate</span></td>
+                  <td>176 cm</td>
+                  <td>105 cm</td>
+                  <td>105 cm</td>
+                  <td>76 cm</td>
+                  <td>106 × 73 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="cars/mini-cooper-5-door/"><strong>Mini Cooper 5-Door (F55, 2014+)</strong></a></td>
+                  <td><span class="type-pill">Hatchback</span></td>
+                  <td>128 cm</td>
+                  <td>67 cm</td>
+                  <td>92 cm</td>
+                  <td>66 cm</td>
+                  <td>91 × 60 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="cars/nissan-qashqai-mk3/"><strong>Nissan Qashqai (Mk3, 2021+)</strong></a></td>
                   <td><span class="type-pill">SUV</span></td>
                   <td>159 cm</td>
                   <td>86 cm</td>
@@ -700,16 +704,7 @@
                   <td>108 × 75 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Škoda Octavia Hatch (Mk4, 2020+)</strong></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>172 cm</td>
-                  <td>105 cm</td>
-                  <td>101 cm</td>
-                  <td>71 cm</td>
-                  <td>105 × 70 cm</td>
-                </tr>
-                <tr>
-                  <td><strong>Škoda Octavia Estate (Mk4)</strong></td>
+                  <td><a href="cars/skoda-octavia-estate/"><strong>Škoda Octavia Estate (Mk4, 2020+)</strong></a></td>
                   <td><span class="type-pill">Estate</span></td>
                   <td>188 cm</td>
                   <td>109 cm</td>
@@ -718,7 +713,16 @@
                   <td>107 × 78 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Tesla Model 3 (Highland, 2024+)</strong></td>
+                  <td><a href="cars/skoda-octavia-hatch/"><strong>Škoda Octavia Hatch (Mk4, 2020+)</strong></a></td>
+                  <td><span class="type-pill">Hatchback</span></td>
+                  <td>172 cm</td>
+                  <td>105 cm</td>
+                  <td>101 cm</td>
+                  <td>71 cm</td>
+                  <td>105 × 70 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="cars/tesla-model-3/"><strong>Tesla Model 3 (Highland, 2024+)</strong></a></td>
                   <td><span class="type-pill">Saloon</span></td>
                   <td>190 cm</td>
                   <td>107 cm</td>
@@ -727,7 +731,7 @@
                   <td>88 × 46 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Tesla Model Y</strong></td>
+                  <td><a href="cars/tesla-model-y/"><strong>Tesla Model Y (2021+)</strong></a></td>
                   <td><span class="type-pill">SUV</span></td>
                   <td>195 cm</td>
                   <td>108 cm</td>
@@ -736,7 +740,7 @@
                   <td>106 × 70 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Toyota Yaris (Mk4)</strong></td>
+                  <td><a href="cars/toyota-yaris-mk4/"><strong>Toyota Yaris (Mk4, 2020+)</strong></a></td>
                   <td><span class="type-pill">Hatchback</span></td>
                   <td>124 cm</td>
                   <td>64 cm</td>
@@ -745,7 +749,7 @@
                   <td>98 × 65 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Vauxhall Astra (L, 2022+)</strong></td>
+                  <td><a href="cars/vauxhall-astra-l/"><strong>Vauxhall Astra (L, 2022+)</strong></a></td>
                   <td><span class="type-pill">Hatchback</span></td>
                   <td>156 cm</td>
                   <td>85 cm</td>
@@ -754,7 +758,7 @@
                   <td>103 × 68 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Vauxhall Corsa (F)</strong></td>
+                  <td><a href="cars/vauxhall-corsa-f/"><strong>Vauxhall Corsa (F, 2019+)</strong></a></td>
                   <td><span class="type-pill">Hatchback</span></td>
                   <td>130 cm</td>
                   <td>66 cm</td>
@@ -763,16 +767,7 @@
                   <td>95 × 62 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Volkswagen ID.3 (2020+)</strong></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>152 cm</td>
-                  <td>77 cm</td>
-                  <td>100 cm</td>
-                  <td>74 cm</td>
-                  <td>101 × 68 cm</td>
-                </tr>
-                <tr>
-                  <td><strong>Volkswagen Golf (Mk8)</strong></td>
+                  <td><a href="cars/vw-golf-mk8/"><strong>Volkswagen Golf (Mk8, 2020+)</strong></a></td>
                   <td><span class="type-pill">Hatchback</span></td>
                   <td>149 cm</td>
                   <td>77 cm</td>
@@ -781,7 +776,16 @@
                   <td>102 × 67 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Volkswagen Tiguan (Mk3)</strong></td>
+                  <td><a href="cars/vw-id3/"><strong>Volkswagen ID.3 (2020+)</strong></a></td>
+                  <td><span class="type-pill">Hatchback</span></td>
+                  <td>152 cm</td>
+                  <td>77 cm</td>
+                  <td>100 cm</td>
+                  <td>74 cm</td>
+                  <td>101 × 68 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="cars/vw-tiguan-mk3/"><strong>Volkswagen Tiguan (Mk3, 2024+)</strong></a></td>
                   <td><span class="type-pill">SUV</span></td>
                   <td>172 cm</td>
                   <td>98 cm</td>
@@ -790,7 +794,7 @@
                   <td>108 × 78 cm</td>
                 </tr>
                 <tr>
-                  <td><strong>Volvo XC40</strong></td>
+                  <td><a href="cars/volvo-xc40/"><strong>Volvo XC40 (2018+)</strong></a></td>
                   <td><span class="type-pill">SUV</span></td>
                   <td>164 cm</td>
                   <td>89 cm</td>
@@ -798,6 +802,7 @@
                   <td>75 cm</td>
                   <td>104 × 74 cm</td>
                 </tr>
+<!-- GENERATED:CARS_TABLE_END -->
               </tbody>
             </table>
           </div>
@@ -945,7 +950,7 @@
         </div>
       </div>
 
-      <!-- Modal Filter Tabs -->
+      <!-- Modal Filter Tabs & Search -->
       <div class="fleet-filter-bar">
         <div class="fleet-filter-tabs" id="fleet-filter-tabs">
           <button type="button" class="fleet-tab active" data-fleet-filter="all">All Cars (26)</button>
@@ -953,6 +958,16 @@
           <button type="button" class="fleet-tab" data-fleet-filter="seats_up">Seats Up (0)</button>
           <button type="button" class="fleet-tab" data-fleet-filter="seats_folded">Seats Folded (0)</button>
           <button type="button" class="fleet-tab" data-fleet-filter="wont_fit">Won't Fit (0)</button>
+        </div>
+        <div class="fleet-filter-controls">
+          <input type="text" id="fleet-search-input" class="fleet-search-input" placeholder="Filter by make or model..." aria-label="Filter fleet cars" autocomplete="off" spellcheck="false">
+          <select id="fleet-body-filter" class="fleet-body-select" aria-label="Filter by body type">
+            <option value="all">All Body Types</option>
+            <option value="hatchback">Hatchback</option>
+            <option value="suv">SUV</option>
+            <option value="estate">Estate</option>
+            <option value="saloon">Saloon</option>
+          </select>
         </div>
       </div>
 
@@ -1019,6 +1034,7 @@
           <div class="compare-vs-badge">VS</div>
           <div class="compare-selector-box">
             <label class="compare-box-label" for="compare-select-b">Car B (Challenger)</label>
+            <input type="text" id="compare-search-b" class="compare-search-input" placeholder="Filter challenger (e.g. Octavia, Tesla)..." aria-label="Filter Car B options" autocomplete="off" spellcheck="false">
             <select id="compare-select-b" class="select-car compare-select"></select>
           </div>
         </div>
@@ -1094,6 +1110,10 @@
             <span>💾 Save &amp; Test In 3D</span>
           </button>
           <button type="button" class="pass-action-btn" id="btn-cancel-custom-car">Cancel</button>
+        </div>
+        <div id="saved-custom-cars-section" class="saved-custom-cars-section" hidden>
+          <h3 class="saved-custom-cars-title">Saved Custom Vehicles</h3>
+          <div id="saved-custom-cars-list" class="saved-custom-cars-list"></div>
         </div>
       </form>
     </div>

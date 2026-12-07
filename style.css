@@ -3072,3 +3072,284 @@ body {
   }
 }
 
+/* ========================================================
+   Searchable Car Combobox, Fleet Filters, Saved Custom Cars & SEO Links
+   ======================================================== */
+.car-search-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: var(--bg-card);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.car-search-results[hidden] {
+  display: none;
+}
+
+.car-search-option {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-main);
+  font-family: var(--font-family);
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.car-search-option:hover,
+.car-search-option.focused {
+  background: var(--color-primary-subtle);
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.car-search-opt-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.car-search-opt-name {
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.car-search-opt-body {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.14);
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.car-search-opt-meta {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.car-search-overflow {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 6px 8px 4px;
+}
+
+.car-search-empty {
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+.car-search-empty-title {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.car-search-empty-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.car-search-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-family: var(--font-family);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.car-search-empty-btn:hover {
+  background: var(--bg-card-subtle);
+  border-color: var(--border-hover);
+}
+
+.car-search-empty-btn.primary {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.45);
+  color: #93c5fd;
+}
+
+.fleet-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fleet-filter-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.fleet-search-input,
+.compare-search-input {
+  flex: 1;
+  min-width: 160px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-family: var(--font-family);
+  outline: none;
+}
+
+.fleet-search-input:focus,
+.compare-search-input:focus {
+  border-color: var(--border-focus);
+}
+
+.compare-search-input {
+  margin-bottom: 6px;
+  width: 100%;
+}
+
+.fleet-body-select {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+
+.saved-custom-cars-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.saved-custom-cars-section[hidden] {
+  display: none;
+}
+
+.saved-custom-cars-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.saved-custom-cars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.saved-custom-car-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.saved-custom-car-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.saved-custom-car-name {
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-custom-car-meta {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.saved-custom-car-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.saved-custom-load-btn,
+.saved-custom-del-btn {
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: var(--font-family);
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+}
+
+.saved-custom-load-btn {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #93c5fd;
+}
+
+.saved-custom-del-btn {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+.seo-table a {
+  color: var(--text-main);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(96, 165, 250, 0.5);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.seo-table a:hover {
+  color: #60a5fa;
+  border-bottom-color: #60a5fa;
+}
+
+

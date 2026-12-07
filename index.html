@@ -63,48 +63,6 @@
   }
   </script>
 
-  <!-- Structured Data: FAQPage Schema for Rich Snippets -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Will a 65-inch TV box fit in my car boot?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "A standard 65-inch TV box measures approximately 160 cm long, 98 cm high, and 18 cm thick. In most hatchbacks (like a VW Golf), it will not fit flat between the wheel arches or through the tailgate aperture without tilting or folding the rear seats. In estate cars (like a Ford Focus Estate or Skoda Octavia) and SUVs (like a Tesla Model Y), a 65-inch TV box fits flat when the rear seats are folded."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Will a washing machine fit in a standard hatchback boot?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "A standard UK/European washing machine measures roughly 60 cm wide, 60 cm deep, and 85 cm high. While the boot floor in most hatchbacks is wide enough (typically 95-105 cm between wheel arches), the tailgate aperture height or boot roof height (often 67-75 cm) may require laying the machine on its side or folding the rear seats flat."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How does rear window rake angle affect cargo fitment?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Even if an item fits onto the flat floor length of your boot, a sloping rear window or raked hatchback tailgate reduces the usable length near the roof. Our dual-angle 3D solver checks both the floor dimensions and the upper rear hatch glass slope so your cargo doesn't crack your rear window."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can an IKEA Billy bookcase fit in a car with seats folded?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "A standard IKEA Billy flat-pack bookcase box is approximately 205 cm long, 30 cm wide, and 13 cm high. Because it exceeds 2 meters in length, it will typically require an estate car, an SUV with seats folded, or sliding the box slightly forward between the front bucket seats."
-        }
-      }
-    ]
-  }
-  </script>
-
   <!-- Friendly Modern Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,7 +71,7 @@
 
   <meta name="wib-data-version" content="cd519a3b">
   <meta name="wib-model-version" content="906ff7d7">
-  <link rel="stylesheet" href="style.min.css?v=e867239a">
+  <link rel="stylesheet" href="style.min.css?v=040d4973">
   <!-- Three.js & OrbitControls via a single CDN origin. `defer` keeps execution order
        (three -> OrbitControls -> app.min.js) without blocking first paint. -->
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
@@ -519,405 +477,47 @@
       </section>
     </main>
 
-    <!-- Comprehensive Crawlable SEO Guide & Reference Tables -->
-    <section class="seo-guide-section" id="guide-section">
-      <div class="guide-card">
-        <header class="guide-header">
-          <span class="guide-badge">CARGO &amp; BOOT SPACE GUIDE</span>
-          <h2 class="guide-title">How To Know If Items Will Fit In Your Car Boot</h2>
-          <p class="guide-subtitle">Understand the 4 critical constraints: floor length, wheel arch pinch points, roof clearance, and rear window rake angle.</p>
-        </header>
+    <!-- Collapsed Supported Vehicles Directory (keeps internal links tidy & crawlable) -->
+    <details class="car-directory-drawer" id="car-directory">
+      <summary class="car-directory-summary">
+        <span>🚗 Browse all 26 supported vehicles</span>
+        <span class="car-directory-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <nav class="car-directory-grid" aria-label="Supported vehicles">
+<!-- GENERATED:CARS_DIRECTORY_START -->
+        <a class="car-directory-pill" href="cars/audi-a4-saloon/">Audi A4 Saloon (B9, 2019+)</a>
+        <a class="car-directory-pill" href="cars/bmw-3-series-saloon/">BMW 3 Series Saloon (G20, 2019+)</a>
+        <a class="car-directory-pill" href="cars/bmw-3-series-touring/">BMW 3 Series Touring (G21, 2019+)</a>
+        <a class="car-directory-pill" href="cars/bmw-i4/">BMW i4 Gran Coupé (2021+)</a>
+        <a class="car-directory-pill" href="cars/ford-fiesta-mk8/">Ford Fiesta (Mk8, 2017–2023)</a>
+        <a class="car-directory-pill" href="cars/ford-focus-estate/">Ford Focus Estate (Mk4, 2018+)</a>
+        <a class="car-directory-pill" href="cars/ford-focus-mk4/">Ford Focus Hatchback (Mk4, 2018+)</a>
+        <a class="car-directory-pill" href="cars/ford-puma/">Ford Puma (2020+)</a>
+        <a class="car-directory-pill" href="cars/honda-civic-mk11/">Honda Civic (Mk11, 2022+)</a>
+        <a class="car-directory-pill" href="cars/hyundai-ioniq-5/">Hyundai Ioniq 5 (2021+)</a>
+        <a class="car-directory-pill" href="cars/hyundai-tucson-mk4/">Hyundai Tucson (Mk4, 2020+)</a>
+        <a class="car-directory-pill" href="cars/kia-sportage-mk5/">Kia Sportage (Mk5, 2021+)</a>
+        <a class="car-directory-pill" href="cars/mercedes-c-class-estate/">Mercedes-Benz C-Class Estate (S206, 2021+)</a>
+        <a class="car-directory-pill" href="cars/mini-cooper-5-door/">Mini Cooper 5-Door (F55, 2014+)</a>
+        <a class="car-directory-pill" href="cars/nissan-qashqai-mk3/">Nissan Qashqai (Mk3, 2021+)</a>
+        <a class="car-directory-pill" href="cars/skoda-octavia-estate/">Škoda Octavia Estate (Mk4, 2020+)</a>
+        <a class="car-directory-pill" href="cars/skoda-octavia-hatch/">Škoda Octavia Hatch (Mk4, 2020+)</a>
+        <a class="car-directory-pill" href="cars/tesla-model-3/">Tesla Model 3 (Highland, 2024+)</a>
+        <a class="car-directory-pill" href="cars/tesla-model-y/">Tesla Model Y (2021+)</a>
+        <a class="car-directory-pill" href="cars/toyota-yaris-mk4/">Toyota Yaris (Mk4, 2020+)</a>
+        <a class="car-directory-pill" href="cars/vauxhall-astra-l/">Vauxhall Astra (L, 2022+)</a>
+        <a class="car-directory-pill" href="cars/vauxhall-corsa-f/">Vauxhall Corsa (F, 2019+)</a>
+        <a class="car-directory-pill" href="cars/vw-golf-mk8/">Volkswagen Golf (Mk8, 2020+)</a>
+        <a class="car-directory-pill" href="cars/vw-id3/">Volkswagen ID.3 (2020+)</a>
+        <a class="car-directory-pill" href="cars/vw-tiguan-mk3/">Volkswagen Tiguan (Mk3, 2024+)</a>
+        <a class="car-directory-pill" href="cars/volvo-xc40/">Volvo XC40 (2018+)</a>
+<!-- GENERATED:CARS_DIRECTORY_END -->
+      </nav>
+    </details>
 
-        <div class="guide-grid">
-          <article class="guide-block">
-            <h3>1. The Tailgate Aperture Gate</h3>
-            <p>An item cannot travel inside your boot if it cannot pass through the rear opening. Tailgates are often narrower and shorter than the internal boot cabin. Many flat-pack boxes get stuck at the sill before ever reaching the boot floor.</p>
-          </article>
-
-          <article class="guide-block">
-            <h3>2. Wheel Arch Width (The 100cm Pinch)</h3>
-            <p>Most medium family hatchbacks feature between 95 cm and 105 cm of flat width between the interior rear wheel arches. Large items like 65" TV boxes (98 cm wide in packaging) require flat orientation or propping one edge up.</p>
-          </article>
-
-          <article class="guide-block">
-            <h3>3. Sloping Hatch Glass (Rear Window Rake)</h3>
-            <p>While an estate car or SUV offers a boxy rear tailgate, sleek hatchbacks and saloons feature steep rake angles (29° to 48°). Tall rectangular items can easily strike the rear windscreen if not angled forward or stowed with seats folded.</p>
-          </article>
-
-          <article class="guide-block">
-            <h3>4. Seats Folded vs Seats Up Capacity</h3>
-            <p>Folding rear seats typically doubles or triples usable cargo floor length (from ~75 cm to over 150-195 cm). Our 3D calculator models both modes with authentic angled seatback risers.</p>
-          </article>
-        </div>
-
-        <!-- Popular Vehicle Boot Dimensions Table -->
-        <div class="table-section">
-          <h3 class="table-title">Popular Vehicle Boot Dimensions Reference</h3>
-          <div class="table-wrap">
-            <table class="seo-table">
-              <thead>
-                <tr>
-                  <th>Vehicle Model</th>
-                  <th>Body Type</th>
-                  <th>Floor (Seats Folded)</th>
-                  <th>Floor (Seats Up)</th>
-                  <th>Arch Width</th>
-                  <th>Roof Height</th>
-                  <th>Boot Aperture (W × H)</th>
-                </tr>
-              </thead>
-              <tbody>
-<!-- GENERATED:CARS_TABLE_START -->
-                <tr>
-                  <td><a href="cars/audi-a4-saloon/"><strong>Audi A4 Saloon (B9, 2019+)</strong></a></td>
-                  <td><span class="type-pill">Saloon</span></td>
-                  <td>168 cm</td>
-                  <td>98 cm</td>
-                  <td>95 cm</td>
-                  <td>53 cm</td>
-                  <td>92 × 49 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/bmw-3-series-saloon/"><strong>BMW 3 Series Saloon (G20, 2019+)</strong></a></td>
-                  <td><span class="type-pill">Saloon</span></td>
-                  <td>170 cm</td>
-                  <td>100 cm</td>
-                  <td>94 cm</td>
-                  <td>52 cm</td>
-                  <td>90 × 48 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/bmw-3-series-touring/"><strong>BMW 3 Series Touring (G21, 2019+)</strong></a></td>
-                  <td><span class="type-pill">Estate</span></td>
-                  <td>174 cm</td>
-                  <td>103 cm</td>
-                  <td>102 cm</td>
-                  <td>74 cm</td>
-                  <td>104 × 72 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/bmw-i4/"><strong>BMW i4 Gran Coupé (2021+)</strong></a></td>
-                  <td><span class="type-pill">Saloon</span></td>
-                  <td>175 cm</td>
-                  <td>104 cm</td>
-                  <td>96 cm</td>
-                  <td>52 cm</td>
-                  <td>92 × 50 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/ford-fiesta-mk8/"><strong>Ford Fiesta (Mk8, 2017–2023)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>125 cm</td>
-                  <td>72 cm</td>
-                  <td>100 cm</td>
-                  <td>66 cm</td>
-                  <td>98 × 62 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/ford-focus-estate/"><strong>Ford Focus Estate (Mk4, 2018+)</strong></a></td>
-                  <td><span class="type-pill">Estate</span></td>
-                  <td>175 cm</td>
-                  <td>104 cm</td>
-                  <td>115 cm</td>
-                  <td>78 cm</td>
-                  <td>108 × 75 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/ford-focus-mk4/"><strong>Ford Focus Hatchback (Mk4, 2018+)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>154 cm</td>
-                  <td>84 cm</td>
-                  <td>104 cm</td>
-                  <td>72 cm</td>
-                  <td>102 × 69 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/ford-puma/"><strong>Ford Puma (2020+)</strong></a></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>148 cm</td>
-                  <td>81 cm</td>
-                  <td>100 cm</td>
-                  <td>74 cm</td>
-                  <td>100 × 71 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/honda-civic-mk11/"><strong>Honda Civic (Mk11, 2022+)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>165 cm</td>
-                  <td>90 cm</td>
-                  <td>102 cm</td>
-                  <td>68 cm</td>
-                  <td>104 × 66 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/hyundai-ioniq-5/"><strong>Hyundai Ioniq 5 (2021+)</strong></a></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>168 cm</td>
-                  <td>94 cm</td>
-                  <td>105 cm</td>
-                  <td>73 cm</td>
-                  <td>106 × 70 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/hyundai-tucson-mk4/"><strong>Hyundai Tucson (Mk4, 2020+)</strong></a></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>166 cm</td>
-                  <td>90 cm</td>
-                  <td>104 cm</td>
-                  <td>80 cm</td>
-                  <td>109 × 76 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/kia-sportage-mk5/"><strong>Kia Sportage (Mk5, 2021+)</strong></a></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>168 cm</td>
-                  <td>92 cm</td>
-                  <td>105 cm</td>
-                  <td>81 cm</td>
-                  <td>110 × 77 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/mercedes-c-class-estate/"><strong>Mercedes-Benz C-Class Estate (S206, 2021+)</strong></a></td>
-                  <td><span class="type-pill">Estate</span></td>
-                  <td>176 cm</td>
-                  <td>105 cm</td>
-                  <td>105 cm</td>
-                  <td>76 cm</td>
-                  <td>106 × 73 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/mini-cooper-5-door/"><strong>Mini Cooper 5-Door (F55, 2014+)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>128 cm</td>
-                  <td>67 cm</td>
-                  <td>92 cm</td>
-                  <td>66 cm</td>
-                  <td>91 × 60 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/nissan-qashqai-mk3/"><strong>Nissan Qashqai (Mk3, 2021+)</strong></a></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>159 cm</td>
-                  <td>86 cm</td>
-                  <td>105 cm</td>
-                  <td>80 cm</td>
-                  <td>108 × 75 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/skoda-octavia-estate/"><strong>Škoda Octavia Estate (Mk4, 2020+)</strong></a></td>
-                  <td><span class="type-pill">Estate</span></td>
-                  <td>188 cm</td>
-                  <td>109 cm</td>
-                  <td>101 cm</td>
-                  <td>82 cm</td>
-                  <td>107 × 78 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/skoda-octavia-hatch/"><strong>Škoda Octavia Hatch (Mk4, 2020+)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>172 cm</td>
-                  <td>105 cm</td>
-                  <td>101 cm</td>
-                  <td>71 cm</td>
-                  <td>105 × 70 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/tesla-model-3/"><strong>Tesla Model 3 (Highland, 2024+)</strong></a></td>
-                  <td><span class="type-pill">Saloon</span></td>
-                  <td>190 cm</td>
-                  <td>107 cm</td>
-                  <td>94 cm</td>
-                  <td>50 cm</td>
-                  <td>88 × 46 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/tesla-model-y/"><strong>Tesla Model Y (2021+)</strong></a></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>195 cm</td>
-                  <td>108 cm</td>
-                  <td>95 cm</td>
-                  <td>72 cm</td>
-                  <td>106 × 70 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/toyota-yaris-mk4/"><strong>Toyota Yaris (Mk4, 2020+)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>124 cm</td>
-                  <td>64 cm</td>
-                  <td>99 cm</td>
-                  <td>68 cm</td>
-                  <td>98 × 65 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/vauxhall-astra-l/"><strong>Vauxhall Astra (L, 2022+)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>156 cm</td>
-                  <td>85 cm</td>
-                  <td>102 cm</td>
-                  <td>71 cm</td>
-                  <td>103 × 68 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/vauxhall-corsa-f/"><strong>Vauxhall Corsa (F, 2019+)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>130 cm</td>
-                  <td>66 cm</td>
-                  <td>96 cm</td>
-                  <td>68 cm</td>
-                  <td>95 × 62 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/vw-golf-mk8/"><strong>Volkswagen Golf (Mk8, 2020+)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>149 cm</td>
-                  <td>77 cm</td>
-                  <td>100 cm</td>
-                  <td>71 cm</td>
-                  <td>102 × 67 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/vw-id3/"><strong>Volkswagen ID.3 (2020+)</strong></a></td>
-                  <td><span class="type-pill">Hatchback</span></td>
-                  <td>152 cm</td>
-                  <td>77 cm</td>
-                  <td>100 cm</td>
-                  <td>74 cm</td>
-                  <td>101 × 68 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/vw-tiguan-mk3/"><strong>Volkswagen Tiguan (Mk3, 2024+)</strong></a></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>172 cm</td>
-                  <td>98 cm</td>
-                  <td>101 cm</td>
-                  <td>83 cm</td>
-                  <td>108 × 78 cm</td>
-                </tr>
-                <tr>
-                  <td><a href="cars/volvo-xc40/"><strong>Volvo XC40 (2018+)</strong></a></td>
-                  <td><span class="type-pill">SUV</span></td>
-                  <td>164 cm</td>
-                  <td>89 cm</td>
-                  <td>101 cm</td>
-                  <td>75 cm</td>
-                  <td>104 × 74 cm</td>
-                </tr>
-<!-- GENERATED:CARS_TABLE_END -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Common Cargo Dimensions Reference -->
-        <div class="table-section">
-          <h3 class="table-title">Standard Boxed Item Dimensions</h3>
-          <div class="table-wrap">
-            <table class="seo-table">
-              <thead>
-                <tr>
-                  <th>Item Description</th>
-                  <th>Length</th>
-                  <th>Width</th>
-                  <th>Height</th>
-                  <th>Typical Boot Requirement</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>55" TV Box in Packaging</strong></td>
-                  <td>140 cm</td>
-                  <td>85 cm</td>
-                  <td>16 cm</td>
-                  <td>Fits flat in most hatchbacks with seats folded</td>
-                </tr>
-                <tr>
-                  <td><strong>65" TV Box in Packaging</strong></td>
-                  <td>160 cm</td>
-                  <td>98 cm</td>
-                  <td>18 cm</td>
-                  <td>Requires estate, SUV, or front passenger seat tilt</td>
-                </tr>
-                <tr>
-                  <td><strong>Washing Machine / Dryer</strong></td>
-                  <td>60 cm</td>
-                  <td>60 cm</td>
-                  <td>85 cm</td>
-                  <td>Fits upright in taller estates/SUVs, or laid flat</td>
-                </tr>
-                <tr>
-                  <td><strong>IKEA Billy Bookcase Box</strong></td>
-                  <td>205 cm</td>
-                  <td>30 cm</td>
-                  <td>13 cm</td>
-                  <td>Requires through-loading between front seats or roof bars</td>
-                </tr>
-                <tr>
-                  <td><strong>Large Wheeled Suitcase</strong></td>
-                  <td>76 cm</td>
-                  <td>50 cm</td>
-                  <td>30 cm</td>
-                  <td>Fits easily seats up in standard hatchbacks</td>
-                </tr>
-                <tr>
-                  <td><strong>Adult Bicycle (Front Wheel On)</strong></td>
-                  <td>175 cm</td>
-                  <td>65 cm</td>
-                  <td>105 cm</td>
-                  <td>Requires seats folded flat and gentle diagonal tilt</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Frequently Asked Questions Accordion -->
-        <div class="faq-section">
-          <h3 class="table-title">Frequently Asked Questions (FAQ)</h3>
-          <div class="faq-accordion">
-            <details class="faq-item" open>
-              <summary class="faq-question">Will a 65-inch TV box fit in my car boot?</summary>
-              <div class="faq-answer">
-                <p>A standard boxed 65-inch TV measures approximately 160 cm long, 98 cm high, and 18 cm thick. In standard hatchbacks (like a VW Golf), it will not fit flat between the wheel arches without folding the rear seats. In estate cars (like the Ford Focus Estate or Skoda Octavia) and SUVs (like the Tesla Model Y), a 65-inch TV box fits flat when rear seats are folded.</p>
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">Will a washing machine fit in a standard hatchback boot?</summary>
-              <div class="faq-answer">
-                <p>Standard UK/European domestic washing machines measure 60 cm wide, 60 cm deep, and 85 cm high. While the boot floor in most hatchbacks is wide enough (95–105 cm), the tailgate opening aperture height or boot roof height (often 67–75 cm) prevents upright transport. You will usually need to lay the machine flat or transport it in an estate or SUV with seats folded.</p>
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">How does rear window rake angle affect cargo fitment?</summary>
-              <div class="faq-answer">
-                <p>Even if an item fits onto the flat floor length of your boot, a sloping rear window or raked hatchback tailgate reduces the usable length near the roof. Our dual-angle 3D solver checks both the floor dimensions and the upper rear hatch glass slope so your cargo doesn't contact or crack your rear glass.</p>
-              </div>
-            </details>
-
-            <details class="faq-item">
-              <summary class="faq-question">Can an IKEA Billy bookcase fit in a car with seats folded?</summary>
-              <div class="faq-answer">
-                <p>A standard flat-packed IKEA Billy bookcase box is approximately 205 cm long, 30 cm wide, and 13 cm high. Because it exceeds 2 meters in length, it will typically require an estate car, an SUV with seats folded, or sliding the box slightly forward between the front bucket seats.</p>
-              </div>
-            </details>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Semantic Footer -->
+    <!-- Minimal Single-Line Footer -->
     <footer class="app-footer">
-      <div class="footer-content">
-        <p class="footer-brand">Will It Fit In The Boot? — Free 3D Car Cargo Fitment Calculator</p>
-        <p class="footer-disclaimer">Dimensions are reference guides derived from manufacturer specifications and interior CAD blueprints. Always measure your vehicle and cargo before transporting bulky items.</p>
-        <p class="footer-links">
-          <a href="sitemap.xml">Sitemap</a> • 
-          <a href="https://www.willitfitintheboot.co.uk/">Home</a> • 
-          <a href="manifest.json">Web App Manifest</a>
-        </p>
-        <p class="footer-copy">© 2026 Will It Fit In The Boot. All rights reserved.</p>
-      </div>
+      <p class="footer-note">Reference dimensions based on manufacturer specs — always measure bulky items before loading. <a href="https://github.com/Jonicus-K/WillItFitInTheBoot/issues/new?title=Car+Request%3A+" target="_blank" rel="noopener noreferrer">Request a Car</a></p>
     </footer>
   </div>
 

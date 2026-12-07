@@ -97,21 +97,10 @@ function validateCars(cars) {
   });
 }
 
-function buildTableRows(sortedCars) {
-  return sortedCars.map((car) => {
-    const bodyLabel = BODY_LABELS[car.body_type] || car.body_type;
-    return [
-      '                <tr>',
-      `                  <td><a href="cars/${escapeHtml(car.id)}/"><strong>${escapeHtml(car.name)}</strong></a></td>`,
-      `                  <td><span class="type-pill">${escapeHtml(bodyLabel)}</span></td>`,
-      `                  <td>${car.floor_length_seats_folded} cm</td>`,
-      `                  <td>${car.floor_length_seats_up} cm</td>`,
-      `                  <td>${car.wheel_arch_width} cm</td>`,
-      `                  <td>${car.roof_height} cm</td>`,
-      `                  <td>${car.aperture_width} × ${car.aperture_height} cm</td>`,
-      '                </tr>'
-    ].join('\n');
-  }).join('\n');
+function buildCarDirectoryPills(sortedCars) {
+  return sortedCars.map((car) =>
+    `        <a class="car-directory-pill" href="cars/${escapeHtml(car.id)}/">${escapeHtml(car.name)}</a>`
+  ).join('\n');
 }
 
 function buildCarPageHtml(templateHtml, car) {
@@ -289,19 +278,19 @@ async function main() {
   const indexPath = path.join(ROOT_DIR, 'index.html');
   let indexHtml = fs.readFileSync(indexPath, 'utf8');
 
-  const startMarker = '<!-- GENERATED:CARS_TABLE_START -->';
-  const endMarker = '<!-- GENERATED:CARS_TABLE_END -->';
+  const startMarker = '<!-- GENERATED:CARS_DIRECTORY_START -->';
+  const endMarker = '<!-- GENERATED:CARS_DIRECTORY_END -->';
   const startIdx = indexHtml.indexOf(startMarker);
   const endIdx = indexHtml.indexOf(endMarker);
   if (startIdx < 0 || endIdx < 0 || endIdx <= startIdx) {
-    throw new Error('Could not find GENERATED:CARS_TABLE_START/END markers in index.html');
+    throw new Error('Could not find GENERATED:CARS_DIRECTORY_START/END markers in index.html');
   }
 
-  const generatedRows = buildTableRows(sortedCars);
+  const generatedPills = buildCarDirectoryPills(sortedCars);
   indexHtml =
     indexHtml.slice(0, startIdx + startMarker.length) +
     '\n' +
-    generatedRows +
+    generatedPills +
     '\n' +
     indexHtml.slice(endIdx);
 
@@ -311,7 +300,8 @@ async function main() {
     .replace(/href="style\.min\.css(\?v=[^"]*)?"/, `href="style.min.css?v=${cssHash}"`)
     .replace(/src="app\.min\.js(\?v=[^"]*)?"/, `src="app.min.js?v=${jsHash}"`)
     .replace(/Check All \d+ Cars →/g, `Check All ${cars.length} Cars →`)
-    .replace(/All Cars \(\d+\)/g, `All Cars (${cars.length})`);
+    .replace(/All Cars \(\d+\)/g, `All Cars (${cars.length})`)
+    .replace(/Browse all \d+ supported vehicles/g, `Browse all ${cars.length} supported vehicles`);
 
   fs.writeFileSync(indexPath, indexHtml, 'utf8');
 
